@@ -124,6 +124,27 @@ def phone(x, y, z, rot=0.0):
     box((x, y - 0.006, z + 0.004), (0.07, 0.13, 0.002), mat("phscreen", (0.6, 0.75, 1.0), 0.3, emit=(0.6, 0.75, 1.0), emit_strength=2), 0, name="phone_screen", rot=(math.radians(-60), 0, math.radians(rot)))
 
 
+def cafetable(x, y):
+    box((x, y, 0.64), (0.8, 0.6, 0.05), WOOD(), 0.02, name="cafetable")
+    kit.capsule((x, y, 0.02), (x, y, 0.62), 0.04, METAL())
+    box((x, y, 0.02), (0.4, 0.4, 0.03), METAL(), 0.01, name="tablefoot")
+
+
+def stall(x, y):
+    """길거리 액세서리 가판대: 천막 + 진열대 + 반짝이는 팔찌들."""
+    box((x, y, 0.5), (1.6, 0.6, 1.0), mat("stallbox", srgb("#5A3A4A"), 0.6), 0.02, name="stall")
+    box((x, y - 0.05, 1.02), (1.5, 0.5, 0.03), mat("velvet", srgb("#2A2440"), 0.9), 0.01, name="velvet")
+    rnd = random.Random(4)
+    for i in range(9):
+        c = rnd.choice([(0.95, 0.1, 0.15), (1, 0.8, 0.3), (0.9, 0.9, 1.0), (1, 0.4, 0.7)])
+        sphere((x - 0.6 + i * 0.15, y - 0.1, 1.05), (0.05, 0.05, 0.012), mat("trinket%d" % i, c, 0.2, 0.8, emit=c, emit_strength=1.5), name="trinket")
+    for sx in (-0.8, 0.8):
+        box((x + sx, y + 0.2, 1.4), (0.04, 0.04, 1.8), METAL(), 0.005, name="stallpole")
+    box((x, y - 0.05, 2.3), (1.9, 0.9, 0.06), mat("awning", srgb("#C2405A"), 0.7), 0.02, name="awning", rot=(math.radians(-12), 0, 0))
+    string_lights(x - 0.9, x + 0.9, y - 0.45, 2.2, 9)
+    kit.point((x, y - 0.3, 2.0), 60, (1, 0.8, 0.55), 0.2)
+
+
 def notebook(x, y, z):
     box((x, y, z + 0.006), (0.3, 0.38, 0.012), PAPER(), 0.004, name="notebook")
     for i in range(6):
@@ -238,7 +259,7 @@ def chalkboard_set():
     kit.area((2.8, -2.0, 2.0), (0, 0.2, 1.6), 120, 3, (0.8, 0.85, 1.0))
 
 
-def bedroom():
+def bedroom(city=False):
     box((0, 0, -0.05), (10, 10, 0.1), mat("floor", srgb("#9C7A5E"), 0.6), 0, name="floor")
     box((0, 1.6, 2.0), (10, 0.2, 4.2), mat("wall", srgb("#C9C0D6"), 0.9), 0, name="backwall")
     box((-2.2, 0, 2.0), (0.2, 10, 4.2), mat("wall", srgb("#C9C0D6"), 0.9), 0, name="sidewall")
@@ -246,7 +267,13 @@ def bedroom():
     box((0, 0.2, 0.25), (1.4, 2.4, 0.5), mat("bedframe", srgb("#8C6A4E"), 0.6), 0.03, name="bed")
     box((0, 0.2, 0.55), (1.3, 2.3, 0.18), mat("mattress", srgb("#F2EEE8"), 0.8), 0.06, name="mattress")
     sphere((0, 1.05, 0.72), (0.45, 0.22, 0.12), mat("pillow", srgb("#FFFFFF"), 0.8), name="pillow")
-    window(1.0, 1.48, 2.0, 1.1, 1.2, (0.35, 0.45, 0.9), 2.5)
+    window(1.0, 1.48, 2.0, 1.1, 1.2, (0.35, 0.45, 0.9) if not city else (0.12, 0.1, 0.3), 2.5)
+    if city:  # 창밖 도시 불빛
+        rnd = random.Random(11)
+        for _ in range(70):
+            c = rnd.choice([(1, 0.75, 0.45), (1, 0.3, 0.6), (0.3, 0.85, 1), (1, 0.9, 0.7)])
+            box((1.0 + rnd.uniform(-0.5, 0.5), 1.425, 1.45 + rnd.uniform(0, 0.75) ** 1.3), (0.035, 0.005, 0.03),
+                mat("citydot%d" % int(c[1] * 10), c, 0.3, emit=c, emit_strength=12), 0, name="citydot")
     string_lights(-1.9, 0.4, 1.47, 2.9)
     rug(0.2, -1.3, 1.8, 1.0, "#D9A3B0")
     bookshelf(-1.8, 1.35, 0.7, 1.4)
@@ -387,8 +414,164 @@ def schoolyard():
     kit.area((0, -4, 3), (0, 0, 1), 220, 4, (1.0, 0.78, 0.6))
 
 
+# ------------------------------------------------------------------ 2026 서울 번화가 (밤, 네온)
+FONT_PATH = str(__import__("pathlib").Path(__file__).resolve().parents[1] / "assets" / "fonts" / "BlackHanSans-Regular.ttf")
+NEON = {"pink": (1.0, 0.18, 0.55), "cyan": (0.15, 0.85, 1.0), "yellow": (1.0, 0.78, 0.2), "purple": (0.6, 0.3, 1.0),
+        "red": (1.0, 0.2, 0.15), "green": (0.3, 1.0, 0.5), "white": (1.0, 0.95, 0.9), "orange": (1.0, 0.5, 0.15)}
+
+
+def neon_text(text, loc, size=0.5, color="pink", strength=12, rot_z=0.0, vertical=False):
+    bpy_ = __import__("bpy")
+    font = bpy_.data.fonts.get("BlackHanSans") or bpy_.data.fonts.load(FONT_PATH)
+    font.name = "BlackHanSans"
+    chars = list(text) if vertical else [text]
+    c = NEON[color]
+    m = mat("neon_" + color, c, 0.4, emit=c, emit_strength=strength)
+    for i, t in enumerate(chars):
+        bpy_.ops.object.text_add(location=(loc[0], loc[1], loc[2] - i * size * 1.05), rotation=(math.radians(90), 0, math.radians(rot_z)))
+        o = bpy_.context.object
+        o.data.body = t
+        o.data.font = font
+        o.data.size = size
+        o.data.extrude = 0.01
+        o.data.align_x = "CENTER"
+        o.data.align_y = "CENTER"
+        o.data.materials.append(m)
+
+
+def sign_board(x, y, z, w, h, color, text=None, bg="#1A1A22", text_color="white", strength=10, vertical=False):
+    """간판: 어두운 판 + 빛나는 테두리 + 빛나는 글자."""
+    c = NEON[color]
+    box((x, y + 0.03, z), (w, 0.08, h), mat("signbg" + bg, srgb(bg), 0.5), 0.01, name="sign_bg")
+    edge = mat("neon_" + color, c, 0.4, emit=c, emit_strength=strength)
+    t = 0.035
+    for dz in (h / 2, -h / 2):
+        box((x, y - 0.02, z + dz), (w, 0.03, t), edge, 0, name="sign_edge")
+    for dx in (w / 2, -w / 2):
+        box((x + dx, y - 0.02, z), (t, 0.03, h), edge, 0, name="sign_edge")
+    if text:
+        size = min(h * 0.62, w / max(1, len(text)) * 0.95) if not vertical else min(w * 0.7, h / max(1, len(text)) * 0.9)
+        top = z + (h / 2 - size * 0.6) if vertical else z
+        neon_text(text, (x, y - 0.03, top), size, text_color, strength + 2, vertical=vertical)
+
+
+def lit_windows(x, y, z0, w, h, seed=0, warm_ratio=0.6, density=0.55):
+    rnd = random.Random(seed)
+    cols, rows = max(1, int(w / 0.7)), max(1, int(h / 0.9))
+    for i in range(cols):
+        for j in range(rows):
+            if rnd.random() > density:
+                continue
+            c = (1.0, 0.78, 0.5) if rnd.random() < warm_ratio else (0.7, 0.85, 1.0)
+            wx = x - w / 2 + (i + 0.5) * w / cols
+            wz = z0 + (j + 0.5) * h / rows
+            box((wx, y - 0.02, wz), (w / cols * 0.6, 0.02, h / rows * 0.55),
+                mat("bwin%d" % (c[0] > 0.9), c, 0.3, emit=c, emit_strength=rnd.uniform(0.35, 1.0)), 0, name="bwin")
+
+
+def city_block(y=6.0, seed=1, x_range=(-9, 9), signs=True):
+    """뒤쪽 빌딩 줄: 불 켜진 창문, 세로 네온 간판, 1층 가게 불빛, 전광판."""
+    rnd = random.Random(seed)
+    words = ["카페", "노래방", "PC방", "편의점", "치킨", "서점", "약국", "24시", "포토", "떡볶이", "OPEN", "코인노래"]
+    colors = ["pink", "cyan", "yellow", "purple", "red", "green", "orange"]
+    x = x_range[0]
+    while x < x_range[1]:
+        w = rnd.uniform(2.2, 3.6)
+        h = rnd.uniform(6, 14)
+        bc = rnd.choice(["#2A2D3A", "#33303A", "#262B36", "#3A3540", "#2E3440"])
+        box((x + w / 2, y + 1.5, h / 2), (w - 0.1, 3, h), mat("bldg" + bc, srgb(bc), 0.7), 0.02, name="bldg")
+        lit_windows(x + w / 2, y, 3.2, w - 0.6, h - 3.6, seed=int(x * 13 + seed))
+        # 1층 가게: 따뜻한 쇼윈도
+        shop = (1.0, 0.62, 0.3) if rnd.random() < 0.7 else (0.5, 0.75, 1.0)
+        box((x + w / 2, y - 0.02, 1.1), (w - 0.5, 0.03, 1.6), mat("shopwin%d" % (shop[0] > 0.9), shop, 0.3, emit=shop, emit_strength=0.9), 0, name="shopwin")
+        if signs:
+            col = rnd.choice(colors)
+            sign_board(x + w / 2, y - 0.05, 2.35, w - 0.4, 0.6, col, rnd.choice(words), text_color=col, strength=4)
+            if rnd.random() < 0.75:  # 세로 간판
+                wd = rnd.choice(words)
+                vh = 0.55 * len(wd) + 0.3
+                sign_board(x + w - 0.35, y - 0.25, 3.3 + vh / 2 + rnd.uniform(0, 2), 0.55, vh, rnd.choice(colors), wd, vertical=True, strength=4)
+        x += w
+
+
+def led_billboard(x, y, z, w=3.2, h=1.8, seed=0):
+    rnd = random.Random(seed)
+    box((x, y + 0.05, z), (w + 0.2, 0.12, h + 0.2), mat("bbframe", srgb("#15161C"), 0.4), 0.02, name="bb_frame")
+    n = 6
+    for i in range(n):  # 세로 그라데이션 띠 (광고 화면 느낌)
+        t = i / (n - 1)
+        c = (0.35 + 0.65 * t, 0.15 + 0.2 * rnd.random(), 1.0 - 0.6 * t)
+        box((x, y - 0.02, z - h / 2 + h * (i + 0.5) / n), (w, 0.02, h / n + 0.002), mat("bb%d" % i, c, 0.3, emit=c, emit_strength=2.5), 0, name="bb")
+
+
+def street_lamp_city(x, y, h=4.2, color=(1.0, 0.82, 0.55)):
+    kit.capsule((x, y, 0), (x, y, h), 0.06, mat("lamppost2", srgb("#2A2D35"), 0.4, 0.5))
+    kit.capsule((x, y, h), (x + 0.7, y, h + 0.1), 0.04, mat("lamppost2", srgb("#2A2D35"), 0.4, 0.5))
+    sphere((x + 0.75, y, h), (0.18, 0.18, 0.08), mat("lamphead", color, 0.3, emit=color, emit_strength=14), name="lamphead")
+    kit.point((x + 0.75, y, h - 0.2), 220, color, 0.3)
+
+
+def downtown(time="night", crosswalk=False, seed=3, rim=("pink", "cyan")):
+    """2026 서울 번화가 밤거리. 젖은 바닥에 네온이 비친다. 인물은 y≈0, 카메라는 -Y에서 본다."""
+    # 젖은 보도 / 도로 (거칠기 낮게 → 불빛 반사)
+    box((0, 3, -0.05), (40, 10, 0.1), mat("wetpave", srgb("#3A3A42"), 0.12, 0.6), 0, name="sidewalk")
+    box((0, -3.5, -0.06), (40, 5, 0.1), mat("wetroad", srgb("#22232A"), 0.08, 0.6), 0, name="road")
+    if crosswalk:
+        for i in range(-6, 7):
+            box((i * 0.75, -0.4, 0.0), (0.45, 4.6, 0.012), mat("stripe", srgb("#E8E6E0"), 0.25), 0, name="stripe")
+    box((0, 1.6, 0.06), (40, 0.25, 0.12), mat("curb", srgb("#6A6A72"), 0.5), 0.01, name="curb")
+    city_block(8.0, seed, (-12, 12))
+    city_block(15, seed + 7, (-18, 18))
+    led_billboard(-2.8, 7.7, 6.0, 3.4, 1.9, seed)
+    led_billboard(4.0, 14.7, 9.0, 4.0, 2.2, seed + 1)
+    for lx in (-4.2, 4.6):
+        street_lamp_city(lx, 1.9)
+    # 하늘: 블루아워
+    if time == "dusk":
+        sky(26, (0.18, 0.22, 0.48), (0.95, 0.5, 0.45))
+        kit.world((0.25, 0.25, 0.42), 0.45)
+    else:
+        sky(26, (0.05, 0.06, 0.16), (0.32, 0.18, 0.35))
+        kit.world((0.1, 0.1, 0.2), 0.35)
+    # 인물 조명: 앞쪽 따뜻한 키 + 뒤쪽 네온 림라이트 두 색
+    kit.area((-1.5, -3.2, 2.6), (0, 0, 1.1), 230, 2.5, (1.0, 0.85, 0.7))
+    kit.area((-2.2, 2.0, 2.2), (0, 0, 1.2), 260, 1.2, NEON[rim[0]])
+    kit.area((2.2, 2.0, 2.2), (0, 0, 1.2), 240, 1.2, NEON[rim[1]])
+
+
+def shop_interior(kind="bookstore", seed=5):
+    """번화가 가게 안 (서점/카페): 따뜻한 실내 조명 + 뒤쪽 통유리 너머 네온 거리."""
+    box((0, 0, -0.05), (12, 12, 0.1), mat("woodfloor", srgb("#8A6446"), 0.35, 0.3), 0, name="floor")
+    box((0, 0, 3.6), (12, 12, 0.1), mat("ceiling2", srgb("#2A2420"), 0.8), 0, name="ceiling")
+    # 통유리(거의 투명): 프레임만
+    for fx in (-3, -1, 1, 3):
+        box((fx, 2.6, 1.8), (0.08, 0.08, 3.6), mat("mullion", srgb("#1E1E22"), 0.4), 0, name="mullion")
+    box((0, 2.6, 0.15), (12, 0.12, 0.3), mat("mullion", srgb("#1E1E22"), 0.4), 0, name="sill")
+    # 유리 바깥 거리
+    box((0, 6, -0.06), (40, 8, 0.1), mat("wetpave", srgb("#3A3A42"), 0.12, 0.6), 0, name="outside")
+    city_block(9.0, seed, (-12, 12))
+    sky(20, (0.05, 0.06, 0.16), (0.32, 0.18, 0.35))
+    if kind == "bookstore":
+        bookshelf(-1.9, 1.3, 1.6, 2.2, 0)
+        bookshelf(1.9, 1.3, 1.6, 2.2, 0)
+    else:  # cafe
+        box((0, 2.2, 0.9), (6, 0.5, 0.05), WOOD(), 0.02, name="window_bar")  # 창가 바 테이블
+        for cx in (-2, -0.6, 1.4):
+            cup(cx, 2.2, 0.925)
+    for lx in (-1.8, 0, 1.8):  # 따뜻한 펜던트 조명
+        kit.capsule((lx, 0.6, 2.8), (lx, 0.6, 3.55), 0.008, METAL())
+        sphere((lx, 0.6, 2.75), (0.17, 0.17, 0.14), mat("pendant2", (1, 0.78, 0.45), 0.3, emit=(1, 0.75, 0.4), emit_strength=4), name="pendant")
+        kit.point((lx, 0.6, 2.55), 70, (1, 0.75, 0.45), 0.15)
+    plant(-2.2, 2.2, 0.0, 1.0)
+    string_lights(-3, 3, 2.5, 3.3, 15)
+    kit.world((0.1, 0.1, 0.2), 0.3)
+    kit.area((-1.2, -3.0, 2.6), (0, 0, 1.1), 260, 2.5, (1.0, 0.85, 0.7))
+    kit.area((0, 2.4, 2.2), (0, 0, 1.2), 160, 2.0, NEON["purple"])
+
+
 SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
-        "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard}
+        "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
+        "downtown": downtown, "shop": shop_interior}
 
 PROPS = {
     "desk": lambda p: desk(*p["pos"][:2]),
@@ -405,4 +588,7 @@ PROPS = {
     "laptop": lambda p: laptop(*p["pos"], rot=p.get("rot", 0)),
     "phone": lambda p: phone(*p["pos"], rot=p.get("rot", 0)),
     "notebook": lambda p: notebook(*p["pos"]),
+    "bench": lambda p: box((p["pos"][0], p["pos"][1], 0.42), (p.get("w", 2.4), 0.42, 0.06), WOOD(), 0.01, name="bench"),
+    "cafetable": lambda p: cafetable(*p["pos"][:2]),
+    "stall": lambda p: stall(*p["pos"][:2]),
 }

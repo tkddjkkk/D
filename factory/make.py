@@ -233,6 +233,18 @@ def card_image(ep):
     return img
 
 
+def add_bloom(img_p, out_p, strength=0.8):
+    """밝은 불빛(네온, 가로등)이 주변으로 은은하게 번지게 한다."""
+    from PIL import ImageChops
+    img = Image.open(img_p).convert("RGB")
+    lum = img.convert("L").point(lambda v: 0 if v < 190 else int((v - 190) * 255 / 65))
+    bright = Image.composite(img, Image.new("RGB", img.size), lum)
+    w = img.size[0]
+    glow = ImageChops.add(bright.filter(ImageFilter.GaussianBlur(w * 0.006)), bright.filter(ImageFilter.GaussianBlur(w * 0.025)), 1.0)
+    glow = glow.point(lambda v: int(v * strength))
+    ImageChops.screen(img, glow).save(out_p)
+
+
 def chalk_board(img_p, out_p, board, rect):
     """칠판 영역(rect: 화면 비율)에 분필 글씨로 용어를 쓴다."""
     import random
@@ -344,6 +356,11 @@ def build(ep_dir, regen=False):
             print(f"  · 장면 {i} 3D 렌더링")
             subprocess.run([str(BLENDER_PY), str(ROOT / "blender/render_scenes.py"), str(ep_dir), "--only", str(i)],
                            check=True, stdout=subprocess.DEVNULL)
+        if s3d and s3d.get("bloom") and img_p.exists():
+            bloom_p = work / f"s{i:02}.bloom.png"
+            if regen or not bloom_p.exists() or bloom_p.stat().st_mtime < img_p.stat().st_mtime:
+                add_bloom(img_p, bloom_p, s3d["bloom"] if isinstance(s3d["bloom"], (int, float)) else 0.8)
+            img_p = bloom_p
         if s3d and s3d.get("tone") == "sepia" and img_p.exists():
             sep = work / f"s{i:02}_sepia.png"
             g = Image.open(img_p).convert("L")
