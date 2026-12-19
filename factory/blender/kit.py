@@ -140,6 +140,7 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         "yunjae": dict(top=srgb("#283149"), pants=srgb("#5E6168"), hair=srgb("#3A2A22"), shoe=srgb("#2A2422")),
         "seoa": dict(top=srgb("#283149"), pants=srgb("#283149"), hair=srgb("#15110F"), shoe=srgb("#2A2422")),
         "extra": dict(top=srgb("#283149"), pants=srgb("#5E6168"), hair=srgb("#2A201B"), shoe=srgb("#2A2422")),
+        "extra_girl": dict(top=srgb("#283149"), pants=srgb("#283149"), hair=srgb("#4A3326"), shoe=srgb("#2A2422")),
         "franklin": dict(top=srgb("#5A3B2A"), pants=srgb("#3A2A20"), hair=srgb("#D8D4CC"), shoe=srgb("#1E1A18")),
         "rival": dict(top=srgb("#23324A"), pants=srgb("#2A2A30"), hair=srgb("#4A3A30"), shoe=srgb("#1E1A18")),
     }[kind]
@@ -166,7 +167,7 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         for s in (-1, 1):
             capsule((0.11 * s, 0, hip_z), (0.11 * s, -stride * s, 0.14), 0.085, pants, root, f"leg{s}")
             sphere((0.11 * s, -stride * s - 0.04, 0.07), (0.09, 0.13, 0.07), shoe, root, f"shoe{s}")
-    if kind == "seoa":
+    if kind in ("seoa", "extra_girl"):
         skirt = mat("skirt", srgb("#6B6E78"), 0.8)
         if sitting:
             sphere((0, -0.14, hip_z + 0.04), (0.27, 0.26, 0.07), skirt, root, "skirt")
@@ -182,7 +183,7 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
     torso = sphere((0, 0, body_z), (0.24, 0.17, 0.27), top, root, "torso")
     if kind in ("franklin", "rival"):  # 코트 자락
         sphere((0, 0.01, hip_z + 0.02), (0.29, 0.21, 0.2), top, root, "coat")
-    uniform = kind in ("yunjae", "seoa", "extra")
+    uniform = kind in ("yunjae", "seoa", "extra", "extra_girl")
     if uniform:  # 블레이저 앞의 흰 셔츠(V) + 넥타이
         shirt = mat("shirt", srgb("#F4F2EC"), 0.6)
         v = sphere((0, -0.15, body_z + 0.12), (0.085, 0.03, 0.13), shirt, root, "shirt_v")
@@ -244,6 +245,10 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
         sphere((0, 0.1, hz - 0.12), (hr * 1.13, hr * 0.9, hr * 0.72), hair, neck, "hair_bob")
         sphere((0, 0.0, hz + 0.16), (hr * 1.04, hr * 0.97, hr * 0.78), hair, neck, "front_mass")
+    elif kind == "extra_girl":  # 묶은 머리
+        sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
+        sphere((0, 0.0, hz + 0.17), (hr * 1.04, hr * 0.97, hr * 0.75), hair, neck, "front_mass")
+        sphere((0, 0.42, hz + 0.05), (0.13, 0.13, 0.2), hair, neck, "ponytail")
     elif kind == "franklin":  # 18세기 흰 가발: 정수리는 살짝, 옆에 둥근 말림
         sphere((0, 0.08, hz + 0.1), (hr * 1.05, hr * 0.98, hr * 0.92), hair, neck, "hair_cap")
         for sx in (-1, 1):

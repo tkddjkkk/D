@@ -76,6 +76,30 @@ def window(x, y, z, w=1.4, h=1.6, color=(1.0, 0.93, 0.8), strength=6):
     box((x, y - 0.06, z), (0.05, 0.02, h), mat("frame", srgb("#EDEAE4"), 0.5), 0, name="win_bar")
 
 
+def laptop(x, y, z, rot=0.0, glow=True):
+    import math
+    base = box((x, y, z + 0.012), (0.42, 0.3, 0.024), METAL(), 0.006, name="laptop_base", rot=(0, 0, math.radians(rot)))
+    scr_m = mat("screen", (0.75, 0.85, 1.0), 0.3, emit=(0.7, 0.82, 1.0), emit_strength=3 if glow else 0)
+    f = -1 if abs(rot) == 180 else 1  # 180이면 화면이 +Y(뒤쪽 사람)를 향함
+    lid = box((x, y + 0.14 * f, z + 0.16), (0.42, 0.02, 0.28), METAL(), 0.006, name="laptop_lid", rot=(math.radians(-12 * f), 0, 0))
+    box((x, y + 0.128 * f, z + 0.16), (0.38, 0.005, 0.24), scr_m, 0, name="laptop_screen", rot=(math.radians(-12 * f), 0, 0))
+    if glow:
+        kit.point((x, y - 0.25 * f, z + 0.25), 12, (0.7, 0.82, 1.0), 0.2)
+    return base
+
+
+def phone(x, y, z, rot=0.0):
+    import math
+    box((x, y, z), (0.08, 0.15, 0.012), mat("phone", srgb("#1E1F24"), 0.3, 0.6), 0.006, name="phone", rot=(math.radians(-60), 0, math.radians(rot)))
+    box((x, y - 0.006, z + 0.004), (0.07, 0.13, 0.002), mat("phscreen", (0.6, 0.75, 1.0), 0.3, emit=(0.6, 0.75, 1.0), emit_strength=2), 0, name="phone_screen", rot=(math.radians(-60), 0, math.radians(rot)))
+
+
+def notebook(x, y, z):
+    box((x, y, z + 0.006), (0.3, 0.38, 0.012), PAPER(), 0.004, name="notebook")
+    for i in range(6):
+        box((x, y + 0.14 - i * 0.05, z + 0.013), (0.24, 0.01, 0.002), mat("ink2", srgb("#3A4A7A"), 0.8), 0, name="writing")
+
+
 # ------------------------------------------------------------------ 세트
 def classroom(time="afternoon"):
     box((0, 0, -0.05), (14, 14, 0.1), mat("floor", srgb("#C49A6C"), 0.55), 0, name="floor")
@@ -158,4 +182,7 @@ PROPS = {
     "cup": lambda p: cup(*p["pos"]),
     "candle": lambda p: candle(*p["pos"]),
     "blanket": lambda p: blanket(*p.get("pos", (0, -0.1, 0.7))),
+    "laptop": lambda p: laptop(*p["pos"], rot=p.get("rot", 0)),
+    "phone": lambda p: phone(*p["pos"], rot=p.get("rot", 0)),
+    "notebook": lambda p: notebook(*p["pos"]),
 }

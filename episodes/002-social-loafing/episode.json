@@ -1,0 +1,561 @@
+{
+  "id": "002-social-loafing",
+  "series_label": "오늘의 심리 #2",
+  "title_top": "조별과제,\n왜 나만 열심히 할까",
+  "style_prompt": "",
+  "character_prompt": "All students wear the same school uniform.",
+  "scenes": [
+    {
+      "narration": "조별과제 시간. 네 명이 한 팀이 됐습니다.",
+      "subtitle": "네 명이 한 팀",
+      "image_prompt": "four students at joined desks",
+      "min_duration": 3.5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "afternoon"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              -1.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -1.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              -0.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -0.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              0.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              1.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              1.5,
+              -0.5
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "extra",
+            "pos": [
+              -1.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "expression": "smile"
+          },
+          {
+            "kind": "yunjae",
+            "pos": [
+              -0.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk"
+          },
+          {
+            "kind": "extra_girl",
+            "pos": [
+              0.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "expression": "smile"
+          },
+          {
+            "kind": "extra",
+            "pos": [
+              1.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "expression": "smile"
+          }
+        ],
+        "camera": {
+          "pos": [
+            0,
+            -4.6,
+            1.8
+          ],
+          "target": [
+            0,
+            -0.2,
+            1.45
+          ],
+          "lens": 34,
+          "focus": [
+            0,
+            0,
+            1.2
+          ],
+          "fstop": 4
+        }
+      }
+    },
+    {
+      "narration": "그런데 이상하게, 다들 혼자 할 때보다 덜 열심히 해요.",
+      "subtitle": "혼자 할 때보다 덜 열심히",
+      "image_prompt": "others on phones, Yunjae writing",
+      "min_duration": 4,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "afternoon"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              -1.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -1.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "phone",
+            "pos": [
+              -1.5,
+              -0.42,
+              0.74
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              -0.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -0.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "notebook",
+            "pos": [
+              -0.48,
+              -0.55,
+              0.665
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              0.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "phone",
+            "pos": [
+              0.5,
+              -0.42,
+              0.74
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              1.5,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              1.5,
+              -0.5
+            ]
+          },
+          {
+            "type": "phone",
+            "pos": [
+              1.5,
+              -0.42,
+              0.74
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "extra",
+            "pos": [
+              -1.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 28
+          },
+          {
+            "kind": "yunjae",
+            "pos": [
+              -0.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 22
+          },
+          {
+            "kind": "extra_girl",
+            "pos": [
+              0.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 28
+          },
+          {
+            "kind": "extra",
+            "pos": [
+              1.5,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 28
+          }
+        ],
+        "camera": {
+          "pos": [
+            -1.6,
+            -3.2,
+            1.75
+          ],
+          "target": [
+            -0.2,
+            -0.2,
+            1.4
+          ],
+          "lens": 38,
+          "focus": [
+            -0.5,
+            0,
+            1.2
+          ],
+          "fstop": 2.4
+        }
+      }
+    },
+    {
+      "narration": "결국 윤재 혼자, 밤새 발표 자료를 만들죠.",
+      "subtitle": "결국 혼자 밤새",
+      "image_prompt": "Yunjae alone at night with laptop",
+      "min_duration": 4,
+      "scene3d": {
+        "set": "bedroom",
+        "props": [
+          {
+            "type": "desk",
+            "pos": [
+              0.95,
+              -0.75
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              0.95,
+              -0.1
+            ]
+          },
+          {
+            "type": "laptop",
+            "pos": [
+              0.95,
+              -0.8,
+              0.665
+            ],
+            "rot": 180
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              0.95,
+              -0.25,
+              0
+            ],
+            "pose": "sit+desk",
+            "rot": 0,
+            "look_down": 10
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.4,
+            -2.9,
+            1.6
+          ],
+          "target": [
+            0.9,
+            -0.4,
+            1.3
+          ],
+          "lens": 36,
+          "focus": [
+            0.95,
+            -0.3,
+            1.2
+          ]
+        }
+      }
+    },
+    {
+      "narration": "그리고 발표 날, 다들 말합니다. 우리가 같이 했잖아.",
+      "subtitle": "\"우리가 같이 했잖아\"",
+      "image_prompt": "presentation day, others smiling, Yunjae tired",
+      "min_duration": 4.5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "morning"
+        },
+        "actors": [
+          {
+            "kind": "extra",
+            "pos": [
+              -1.3,
+              0,
+              0
+            ],
+            "pose": "stand+down",
+            "expression": "smile",
+            "rot": 10
+          },
+          {
+            "kind": "yunjae",
+            "pos": [
+              -0.42,
+              0.1,
+              0
+            ],
+            "pose": "stand+down",
+            "look_down": 18
+          },
+          {
+            "kind": "extra_girl",
+            "pos": [
+              0.45,
+              0,
+              0
+            ],
+            "pose": "stand+down",
+            "expression": "smile",
+            "rot": -5
+          },
+          {
+            "kind": "extra",
+            "pos": [
+              1.3,
+              0.05,
+              0
+            ],
+            "pose": "stand+down",
+            "expression": "smile",
+            "rot": -12
+          }
+        ],
+        "camera": {
+          "pos": [
+            0,
+            -4.3,
+            1.7
+          ],
+          "target": [
+            0,
+            0,
+            1.42
+          ],
+          "lens": 34,
+          "focus": [
+            0,
+            0,
+            1.2
+          ],
+          "fstop": 4
+        }
+      }
+    },
+    {
+      "narration": "여러분도, 이런 경험 있죠?",
+      "subtitle": "여러분도 이런 경험 있죠?",
+      "image_prompt": "wind lifts Yunjae's bangs",
+      "min_duration": 3.5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "morning"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              0,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0,
+              -0.5
+            ]
+          },
+          {
+            "type": "notebook",
+            "pos": [
+              0.02,
+              -0.55,
+              0.665
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "bangs_lift": 1
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.3,
+            -2.7,
+            1.55
+          ],
+          "target": [
+            0.05,
+            0,
+            1.42
+          ],
+          "lens": 42,
+          "focus": [
+            0,
+            0,
+            1.3
+          ]
+        }
+      }
+    },
+    {
+      "narration": "이러한 현상을, 사회적 태만이라고 해요.",
+      "subtitle": "",
+      "image_prompt": "chalkboard",
+      "min_duration": 6.5,
+      "scene3d": {
+        "set": "chalkboard",
+        "camera": {
+          "pos": [
+            0,
+            -2.5,
+            1.7
+          ],
+          "target": [
+            0,
+            0.18,
+            1.72
+          ],
+          "lens": 32
+        }
+      },
+      "board": {
+        "title_ko": "사회적 태만",
+        "title_en": "Social Loafing",
+        "lines": [
+          "여럿이 함께 일하면",
+          "한 사람의 노력은 줄어든다"
+        ],
+        "source": "Latané, Williams & Harkins, 1979"
+      }
+    }
+  ],
+  "card": {
+    "enabled": false,
+    "term_ko": "사회적 태만",
+    "term_en": "Social Loafing",
+    "summary": "여럿이 함께 일하면\n한 사람의 노력은 줄어드는 현상",
+    "source": "Latané, Williams & Harkins (1979)",
+    "duration": 3
+  },
+  "upload": {
+    "title": "조별과제, 왜 나만 열심히 할까? #사회적태만 #심리학",
+    "caption": "조별과제에서 혼자 다 해본 적 있다면, 이 용어를 알아두세요 📘\n\n조별과제 최악의 썰 댓글로 👇",
+    "hashtags": [
+      "#사회적태만",
+      "#링겔만효과",
+      "#심리학",
+      "#조별과제",
+      "#오늘의심리",
+      "#shorts"
+    ],
+    "source": "Latané, B., Williams, K., & Harkins, S. (1979). Many hands make light the work: The causes and consequences of social loafing. Journal of Personality and Social Psychology, 37(6), 822–832."
+  }
+}
