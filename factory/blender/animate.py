@@ -3,7 +3,7 @@
 사용법: ~/.venv-blender/bin/python factory/blender/animate.py spec.json out_dir
 spec: {"dur": 4.0, "fps": 12, "res": 0.5, "actors": [{"kind": "seoa", "x": -0.5, "rot": 15, "blush": true,
         "actions": [{"do": "walk", "t0": 0, "t1": 1.2, "from_x": 3}, {"do": "hop", "t": 1.6}, ...]}]}
-화면 좌표: 1080x1920 기준 발바닥이 y=1780px, 1m = 436px, x=0이 화면 가운데.
+화면 좌표: 1080x1920 기준 발바닥이 y=1450px, 1m = 480px, x=0이 화면 가운데.
 동작(do): walk / hop / look(turn, tilt) / nod / wave / cheeks(두 손 볼에) / blush / smile / bangs / turn(rot)
 자동: 숨쉬기, 팔 살랑, 눈 깜빡임
 """
@@ -18,8 +18,8 @@ import bpy  # noqa: E402
 
 import kit  # noqa: E402
 
-H_M = 1920 / 436.0  # 화면 높이(m)
-CAM_Z = (1780 - 960) / 436.0  # 발바닥(0m)이 1780px에 오도록
+H_M = 1920 / 480.0  # 화면 높이(m): 1m = 480px
+CAM_Z = (1450 - 960) / 480.0  # 발바닥(0m)이 1450px(보도 위)에 오도록
 
 
 def parts(root, prefix):

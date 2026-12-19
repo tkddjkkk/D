@@ -224,7 +224,6 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         elif kind == "yunjae":  # 윤재: 조금 더 크고 맑은 눈 + 반짝이 두 개 + 얇은 눈썹 + 콧대
             sphere((0.11 * s, eye_y, eye_z), (0.048, 0.02, 0.06), eye, neck, f"eye{s}")
             sphere((0.11 * s + 0.014, eye_y - 0.016, eye_z + 0.022), (0.014, 0.006, 0.014), white, neck, f"glint{s}")
-            sphere((0.11 * s - 0.012, eye_y - 0.016, eye_z - 0.022), (0.007, 0.004, 0.007), white, neck, f"glint2{s}")
             brow = sphere((0.11 * s, eye_y + 0.01, eye_z + 0.095), (0.055, 0.012, 0.011), mat("brow", srgb("#2A1C16"), 0.6), neck, f"brow{s}")
             brow.rotation_euler = (0, math.radians(-8 * s), 0)
         else:
@@ -242,16 +241,11 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
     hz = hr * 0.95
     if kind == "yunjae":
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
-        # 앞머리: 이마 위 덩어리 + 아래로 내려온 가닥들. 가닥 사이로 눈이 살짝 보인다(잘생김 포인트)
-        sphere((0, -0.02, hz + 0.19 + bangs_lift * 0.04), (hr * 1.04, hr * 0.97, hr * 0.74), hair, neck, "front_mass")
+        # 앞머리: 눈썹 바로 위까지 내려와서 눈이 잘 보이는 길이
+        sphere((0, -0.02, hz + 0.22 + bangs_lift * 0.05), (hr * 1.04, hr * 0.97, 0.16), hair, neck, "front_mass")
         for sx in (-1, 1):  # 귀 옆으로 내려오는 옆머리, 뒷머리 볼륨
             sphere((0.37 * sx, 0.02, hz - 0.02), (0.08, 0.13, 0.2), hair, neck, f"side_lock{sx}")
         sphere((0, 0.2, hz - 0.12), (hr * 0.95, hr * 0.6, 0.25), hair, neck, "nape")
-        for i, (bx, ln, tilt) in enumerate(((-0.29, 0.15, -18), (-0.19, 0.13, -8), (0.0, 0.15, 4), (0.19, 0.13, 10), (0.29, 0.15, 18))):
-            zc = hz + 0.15 - ln * 0.5 + bangs_lift * 0.16
-            yy = -hr * 0.95 * math.sqrt(max(0.05, 1 - (bx / hr) ** 2 - ((zc - hz) / hr) ** 2)) - 0.015
-            st = sphere((bx, yy, zc), (0.06, 0.035, ln), hair, neck, "bang_strand")
-            st.rotation_euler = (math.radians(-12 - bangs_lift * 50), math.radians(tilt), 0)
     elif kind == "seoa":
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
         # 긴 생머리: 뒤로 길게 + 얼굴 양옆으로 곧게 떨어지는 머리, 이마에는 가벼운 앞머리

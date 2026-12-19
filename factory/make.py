@@ -212,7 +212,7 @@ def overlay(ep, subtitle):
              (ep["series_label"], None, FONT_HAND, 84, (255, 205, 60), (60, 40, 0))]
     if subtitle:
         n = subtitle.count("\n") + 1
-        texts.append((subtitle, int(H * 0.70) - (n - 1) * 50, FONT_BOLD, 88, "white", (20, 20, 20)))
+        texts.append((subtitle, int(H * ep.get("subtitle_y", 0.70)) - (n - 1) * 50, FONT_BOLD, 88, "white", (20, 20, 20)))
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd, d = ImageDraw.Draw(shadow), ImageDraw.Draw(img)
     y_after = 150
