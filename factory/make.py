@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 import wave
 from pathlib import Path
@@ -28,10 +29,12 @@ W, H, FPS = 1080, 1920, 30
 SAMPLE_RATE = 24000
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
-IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "gemini-2.5-flash-image")
-TTS_MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-flash-preview-tts")
+IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "gemini-3.1-flash-image")
+TTS_MODEL = os.environ.get("TTS_MODEL", "gemini-3.1-flash-tts-preview")
 TTS_VOICE = os.environ.get("TTS_VOICE", "Charon")
-TTS_STYLE = "차분하고 따뜻한 다큐멘터리 내레이터처럼, 천천히 또박또박 읽어줘: "
+TTS_SPEED = os.environ.get("TTS_SPEED", "1.1")
+# 최신 TTS 모델은 말투 지시문까지 소리 내어 읽어서 비워 둔다 (필요하면 환경변수로)
+TTS_STYLE = os.environ.get("TTS_STYLE", "")
 
 
 # ---------------------------------------------------------------- Gemini API
@@ -42,8 +45,18 @@ def gemini(model, body):
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY},
     )
-    with urllib.request.urlopen(req, timeout=180) as r:
-        return json.load(r)
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="ignore")
+            # 분당 한도는 기다리면 풀리고, 한도 0(요금제에 없음)은 기다려도 안 풀림
+            if e.code != 429 or "limit: 0" in body or "per day" in body or attempt == 5:
+                raise urllib.error.HTTPError(e.url, e.code, body[:300], e.headers, None)
+            wait = 20 * (attempt + 1)
+            print(f"    (요청 한도 → {wait}초 기다렸다 다시 시도)")
+            import time; time.sleep(wait)
 
 
 def inline_parts(resp):
@@ -77,7 +90,13 @@ def gen_tts(text, out):
         },
     })
     for data in inline_parts(resp):
-        write_wav(out, base64.b64decode(data["data"]))
+        raw = out.with_suffix(".raw.wav")
+        write_wav(raw, base64.b64decode(data["data"]))
+        # 앞뒤 무음 제거 + 살짝 빠르게
+        trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
+                        f"{trim},areverse,{trim},areverse,atempo={TTS_SPEED}", "-ar", str(SAMPLE_RATE), "-ac", "1", str(out)], check=True)
+        raw.unlink()
         return
     raise RuntimeError(f"음성이 오지 않았어요: {json.dumps(resp)[:300]}")
 
@@ -202,9 +221,14 @@ def build(ep_dir, regen=False):
 
     # 0) 캐릭터 기준 이미지: 장면마다 같은 얼굴이 나오도록
     ref = ep_dir / "character.png"
+    images_ok = use_api
     if use_api and (regen or not ref.exists()):
         print("  · 캐릭터 기준 이미지 생성")
-        gen_image(f"{ep['style_prompt']}. Character reference sheet, full body front view of both characters side by side, plain light background. {ep['character_prompt']}", ref)
+        try:
+            gen_image(f"{ep['style_prompt']}. Character reference sheet, full body front view of both characters side by side, plain light background. {ep['character_prompt']}", ref)
+        except urllib.error.HTTPError as e:
+            images_ok = False
+            print(f"  ! 이미지 생성 불가({e.code}: 무료 요금제는 이미지 생성이 막혀 있을 수 있어요) → 임시 그림 사용")
 
     clips, srt, t = [], [], 0.0
     scenes = ep["scenes"] + [{"card": True, "min_duration": ep["card"]["duration"], "narration": "", "subtitle": ""}]
@@ -214,8 +238,8 @@ def build(ep_dir, regen=False):
         # 1) 그림
         if sc.get("card"):
             card_image(ep).save(img_p)
-        elif regen or not img_p.exists() or (use_api and img_p.stat().st_size < 1):
-            if use_api:
+        elif regen or not img_p.exists() or (images_ok and img_p.stat().st_size < 1):
+            if images_ok:
                 print(f"  · 장면 {i} 이미지 생성")
                 gen_image(f"{ep['style_prompt']}. {ep['character_prompt']} Scene: {sc['image_prompt']}", img_p, ref)
             else:
