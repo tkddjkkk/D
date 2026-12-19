@@ -51,7 +51,7 @@ def main():
             continue
         build_scene(sc["scene3d"])
         path = out / (f"preview_s{i:02}.png" if a.preview else f"s{i:02}.png")
-        kit.render(path, samples=16 if a.preview else 64, res_pct=35 if a.preview else 100)
+        kit.render(path, samples=16 if a.preview else 40, res_pct=35 if a.preview else 100)
         board = bpy.data.objects.get("board")
         if board is not None:  # 칠판 위치(화면 비율 좌표)를 저장 → make.py가 분필 글씨를 그 안에 씀
             from bpy_extras.object_utils import world_to_camera_view

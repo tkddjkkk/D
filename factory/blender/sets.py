@@ -145,6 +145,31 @@ def stall(x, y):
     kit.point((x, y - 0.3, 2.0), 60, (1, 0.8, 0.55), 0.2)
 
 
+def bag(x, y, z=0.0, color="#3A3F55", rot=0.0):
+    """책가방: 둥근 몸통 + 앞주머니 + 끈."""
+    r = (0, 0, math.radians(rot))
+    c = mat("bag" + color, srgb(color), 0.75)
+    box((x, y, z + 0.2), (0.34, 0.2, 0.4), c, 0.07, name="bag", rot=r)
+    box((x - 0.11 * math.sin(r[2]), y - 0.11 * math.cos(r[2]), z + 0.13), (0.26, 0.06, 0.18), c, 0.04, name="bagpocket", rot=r)
+    kit.capsule((x - 0.08, y + 0.08, z + 0.38), (x + 0.08, y + 0.08, z + 0.38), 0.02, mat("strap", srgb("#2A2A30"), 0.7))
+
+
+def pencilcase(x, y, z, color="#E8A0B0", rot=0.0):
+    box((x, y, z + 0.035), (0.24, 0.08, 0.07), mat("pcase" + color, srgb(color), 0.7), 0.03, name="pencilcase", rot=(0, 0, math.radians(rot)))
+
+
+def bottle(x, y, z, color="#8EC5E8"):
+    kit.capsule((x, y, z + 0.04), (x, y, z + 0.2), 0.035, mat("bottle" + color, srgb(color), 0.3))
+    kit.capsule((x, y, z + 0.22), (x, y, z + 0.25), 0.025, mat("cap", srgb("#F4F4F2"), 0.5))
+
+
+def book_stack(x, y, z, n=3, seed=0):
+    rnd = random.Random(seed)
+    for i in range(n):
+        book(x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), z + 0.035 + i * 0.07,
+             rnd.choice(["#8C2F2F", "#2E4A7A", "#3E6B3A", "#C9A24E", "#5A3A6A"]), rot=rnd.uniform(-12, 12))
+
+
 def notebook(x, y, z):
     box((x, y, z + 0.006), (0.3, 0.38, 0.012), PAPER(), 0.004, name="notebook")
     for i in range(6):
@@ -183,7 +208,8 @@ def notice_board(x, y, z, w=1.2, h=0.8, rot=0.0):
 
 
 def curtain(x, y, z, h=1.8):
-    sphere((x, y, z), (0.16, 0.08, h / 2), mat("curtain", srgb("#F2E2C4"), 0.9), name="curtain")
+    for k in range(3):  # 주름진 천
+        box((x - 0.06 + k * 0.06, y + (0.012 if k % 2 else 0), z), (0.07, 0.04, h), mat("curtain", srgb("#EADBC0"), 0.95), 0.025, name="curtain")
 
 
 def ceiling_light(x, y, z, w=1.2):
@@ -588,6 +614,10 @@ PROPS = {
     "laptop": lambda p: laptop(*p["pos"], rot=p.get("rot", 0)),
     "phone": lambda p: phone(*p["pos"], rot=p.get("rot", 0)),
     "notebook": lambda p: notebook(*p["pos"]),
+    "bag": lambda p: bag(*p["pos"], color=p.get("color", "#3A3F55"), rot=p.get("rot", 0)),
+    "pencilcase": lambda p: pencilcase(*p["pos"], color=p.get("color", "#E8A0B0"), rot=p.get("rot", 0)),
+    "bottle": lambda p: bottle(*p["pos"], color=p.get("color", "#8EC5E8")),
+    "book_stack": lambda p: book_stack(*p["pos"], n=p.get("n", 3), seed=p.get("seed", 0)),
     "bench": lambda p: box((p["pos"][0], p["pos"][1], 0.42), (p.get("w", 2.4), 0.42, 0.06), WOOD(), 0.01, name="bench"),
     "cafetable": lambda p: cafetable(*p["pos"][:2]),
     "stall": lambda p: stall(*p["pos"][:2]),
