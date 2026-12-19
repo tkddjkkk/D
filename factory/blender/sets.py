@@ -130,6 +130,78 @@ def notebook(x, y, z):
         box((x, y + 0.14 - i * 0.05, z + 0.013), (0.24, 0.01, 0.002), mat("ink2", srgb("#3A4A7A"), 0.8), 0, name="writing")
 
 
+
+# ------------------------------------------------------------------ 배경 소품 (배경을 풍성하게)
+def plant(x, y, z=0.0, s=1.0):
+    kit.capsule((x, y, z + 0.02), (x, y, z + 0.22 * s), 0.12 * s, mat("pot", srgb("#C8754E"), 0.7))
+    for dx, dy, dz, r in ((0, 0, 0.42, 0.2), (0.12, 0.05, 0.34, 0.15), (-0.12, -0.03, 0.36, 0.15), (0.03, -0.1, 0.55, 0.13)):
+        sphere((x + dx * s, y + dy * s, z + dz * s), (r * s, r * s, r * s * 1.1), mat("leaf", srgb("#6E9A58"), 0.8), name="plant_leaf")
+
+
+def clock(x, y, z, r=0.28):
+    bpy_ = __import__("bpy")
+    bpy_.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=0.06, location=(x, y, z), rotation=(math.radians(90), 0, 0))
+    kit.assign(bpy_.context.object, mat("clockrim", srgb("#3A3A44"), 0.5))
+    bpy_.ops.mesh.primitive_cylinder_add(vertices=48, radius=r * 0.86, depth=0.02, location=(x, y - 0.03, z), rotation=(math.radians(90), 0, 0))
+    kit.assign(bpy_.context.object, mat("clockface", srgb("#FBF8F0"), 0.6))
+    ink = mat("clockhand", srgb("#222228"), 0.5)
+    box((x, y - 0.045, z + r * 0.25), (0.025, 0.01, r * 0.5), ink, 0, name="hand_h")
+    box((x + r * 0.3, y - 0.05, z), (r * 0.6, 0.01, 0.02), ink, 0, name="hand_m")
+
+
+def notice_board(x, y, z, w=1.2, h=0.8, rot=0.0):
+    r = (0, 0, math.radians(rot))
+    box((x, y, z), (w, 0.04, h), mat("cork", srgb("#C49A6C"), 0.9), 0.01, name="cork", rot=r)
+    rnd = random.Random(int(x * 10 + z * 7))
+    cols = ["#F6E7A1", "#F4B6B6", "#B6D7F4", "#FFFFFF", "#C9E7B6"]
+    for _ in range(6):
+        px, pz = rnd.uniform(-w / 2 + 0.15, w / 2 - 0.15), rnd.uniform(-h / 2 + 0.13, h / 2 - 0.13)
+        dx, dy = px * math.cos(r[2]), px * math.sin(r[2])
+        box((x + dx - 0.025 * math.sin(r[2]), y + dy - 0.025 * math.cos(r[2]), z + pz), (0.2, 0.01, 0.24),
+            mat("note" + str(_ % 5), srgb(cols[_ % 5]), 0.8), 0, name="note", rot=(0, math.radians(rnd.uniform(-8, 8)), r[2]))
+
+
+def curtain(x, y, z, h=1.8):
+    sphere((x, y, z), (0.16, 0.08, h / 2), mat("curtain", srgb("#F2E2C4"), 0.9), name="curtain")
+
+
+def ceiling_light(x, y, z, w=1.2):
+    box((x, y, z), (w, 0.25, 0.05), mat("lamp", (1, 0.97, 0.9), 0.4, emit=(1, 0.95, 0.85), emit_strength=4), 0.01, name="ceiling_light")
+
+
+def sky(y=14, top=(0.55, 0.7, 0.9), horizon=(1.0, 0.82, 0.62)):
+    """바깥 장면 뒤에 하늘(위는 푸르고 아래는 노을빛)."""
+    box((0, y, 9), (60, 0.2, 12), mat("skytop", top, 1, emit=top, emit_strength=1.0), 0, name="sky_top")
+    box((0, y - 0.1, 2.0), (60, 0.2, 4.0), mat("skyhz", horizon, 1, emit=horizon, emit_strength=1.2), 0, name="sky_hz")
+    for cx, cz in ((-6, 6.5), (4, 7.5), (9, 5.8)):
+        for dx, r in ((0, 0.9), (0.9, 0.7), (-0.9, 0.65), (0.4, 0.75)):
+            sphere((cx + dx, y - 0.8, cz + r * 0.2), (r * 1.2, 0.3, r * 0.6), mat("cloud", (1, 0.97, 0.94), 1, emit=(1, 0.95, 0.9), emit_strength=1.1), name="cloud")
+
+
+def street_lamp(x, y, h=3.0):
+    kit.capsule((x, y, 0), (x, y, h), 0.05, mat("lamppost", srgb("#3E4450"), 0.4, 0.5))
+    sphere((x, y, h + 0.1), (0.16, 0.16, 0.16), mat("bulb", (1, 0.9, 0.7), 0.3, emit=(1, 0.85, 0.6), emit_strength=3), name="bulb")
+
+
+def house(x, y, w=2.6, h=2.2, color="#E8D5BC", roof="#9A4E3A"):
+    box((x, y, h / 2), (w, 2.0, h), mat("house" + color, srgb(color), 0.85), 0.03, name="house")
+    box((x, y, h + 0.25), (w + 0.3, 2.3, 0.5), mat("roof" + roof, srgb(roof), 0.7), 0.05, name="roof")
+    for wx in (-w / 4, w / 4):
+        box((x + wx, y - 1.01, h * 0.55), (0.5, 0.02, 0.5), mat("hwin", (1, 0.85, 0.6), 0.3, emit=(1, 0.8, 0.55), emit_strength=1.5), 0, name="hwin")
+
+
+def string_lights(x0, x1, y, z, n=9):
+    for i in range(n):
+        t = i / (n - 1)
+        sphere((x0 + (x1 - x0) * t, y, z - 0.12 * math.sin(math.pi * t)), (0.035, 0.035, 0.045),
+               mat("fairy", (1, 0.85, 0.5), 0.3, emit=(1, 0.8, 0.45), emit_strength=8), name="fairy")
+
+
+def rug(x, y, w, d, color="#C98E8E"):
+    box((x, y, 0.008), (w, d, 0.016), mat("rug" + color, srgb(color), 0.95), 0.006, name="rug")
+    box((x, y, 0.017), (w - 0.16, d - 0.16, 0.004), mat("rugin" + color, tuple(c * 0.85 for c in srgb(color)), 0.95), 0, name="rug_in")
+
+
 # ------------------------------------------------------------------ 세트
 def classroom(time="afternoon"):
     box((0, 0, -0.05), (14, 14, 0.1), mat("floor", srgb("#C49A6C"), 0.55), 0, name="floor")
@@ -143,6 +215,12 @@ def classroom(time="afternoon"):
         color = (1.0, 0.85, 0.65) if warm else (0.95, 0.97, 1.0)
         for wx in (-2.4, -0.6, 1.2, 3.0):
             window(wx, 2.45, 1.9, 1.3, 1.5, color, 5 if warm else 7)
+            box((wx, 2.36, 1.1), (1.45, 0.2, 0.05), mat("sill", srgb("#EDEAE4"), 0.5), 0.01, name="sill")
+            curtain(wx - 0.78, 2.3, 1.95)
+        plant(-0.25, 2.36, 1.13, 0.55)
+        plant(2.65, 2.36, 1.13, 0.5)
+        clock(0.3, 2.48, 3.15)
+        notice_board(-3.48, 0.6, 1.9, 1.6, 0.9, 90)
         kit.world((0.75, 0.72, 0.68) if warm else (0.75, 0.8, 0.9), 0.55)
         kit.sun((55, 0, 160 if warm else 200), 4.0 if warm else 3.0, color, 4)
     kit.area((0, -3.5, 3.5), (0, 0, 1), 450, 5, (1, 0.95, 0.9))
@@ -169,6 +247,12 @@ def bedroom():
     box((0, 0.2, 0.55), (1.3, 2.3, 0.18), mat("mattress", srgb("#F2EEE8"), 0.8), 0.06, name="mattress")
     sphere((0, 1.05, 0.72), (0.45, 0.22, 0.12), mat("pillow", srgb("#FFFFFF"), 0.8), name="pillow")
     window(1.0, 1.48, 2.0, 1.1, 1.2, (0.35, 0.45, 0.9), 2.5)
+    string_lights(-1.9, 0.4, 1.47, 2.9)
+    rug(0.2, -1.3, 1.8, 1.0, "#D9A3B0")
+    bookshelf(-1.8, 1.35, 0.7, 1.4)
+    plant(1.9, 1.2, 0.0, 0.9)
+    for px, pc in ((-0.4, "#F4B6B6"), (0.05, "#B6D7F4")):
+        box((px, 1.49, 2.6), (0.34, 0.02, 0.46), mat("poster" + pc, srgb(pc), 0.8), 0.005, name="poster")
     kit.world((0.04, 0.05, 0.12), 0.35)
     kit.point((-1.2, 1.1, 1.2), 90, (1.0, 0.68, 0.38), 0.2)  # 스탠드
     box((-1.2, 1.15, 0.4), (0.35, 0.35, 0.8), mat("nightstand", srgb("#7A5A40"), 0.6), 0.02, name="nightstand")
@@ -197,6 +281,13 @@ def study():
 def path_sunset():
     box((0, 0, -0.05), (20, 30, 0.1), mat("ground", srgb("#9C8A7A"), 0.8), 0, name="ground")
     box((0, 3, 0.4), (20, 0.4, 0.8), mat("fence", srgb("#B28A68"), 0.7), 0.02, name="wall")
+    for hx, col, rf in ((-5, "#E8D5BC", "#9A4E3A"), (-1.8, "#D9C2A8", "#5E6E8A"), (1.6, "#EADFCB", "#8A5A3A"), (4.8, "#E0C9B0", "#6E7E5A")):
+        house(hx, 5.0, 2.8, 2.3, col, rf)
+    for tx in (-3.4, 3.2):
+        tree(tx, 3.8, 1.0)
+    street_lamp(-1.5, 2.5)
+    street_lamp(2.6, 2.5)
+    sky(14, (0.62, 0.62, 0.85), (1.0, 0.7, 0.5))
     kit.world((0.95, 0.62, 0.5), 0.8)
     kit.sun((80, 0, 170), 3.0, (1.0, 0.6, 0.4), 3)
     kit.area((0, -4, 3), (0, 0, 1), 200, 4, (1.0, 0.75, 0.6))
@@ -219,6 +310,14 @@ def hallway(time="morning"):
     for ly in [i * 0.55 for i in range(-2, 20)]:
         box((1.75, ly, 0.9), (0.4, 0.52, 1.8), lock, 0.01, name="locker")
         box((1.54, ly + 0.15, 1.0), (0.02, 0.04, 0.12), METAL(), 0.004, name="handle")
+    for ly in (0.0, 2.5, 5.0, 7.5, 10.0):
+        ceiling_light(0, ly, 3.53)
+    for py in (1.75, 4.25, 6.75):
+        plant(-1.6, py, 0.0, 0.7)
+    box((0, 11.88, 1.15), (1.2, 0.06, 2.3), mat("door", srgb("#9C7350"), 0.6), 0.02, name="door")
+    notice_board(-0.9, 11.85, 1.9, 0.6, 0.7)
+    notice_board(0.9, 11.85, 1.9, 0.6, 0.7)
+    clock(0, 11.86, 2.95, 0.22)
     kit.world((0.75, 0.72, 0.68), 0.55)
     kit.sun((55, 0, -110), 4.0, color, 4)
     kit.area((0, -3, 3.3), (0, 2, 1), 420, 4, (1, 0.95, 0.9))
@@ -231,6 +330,13 @@ def library():
         bookshelf(bx, 2.3, 2.2, 2.4)
     bookshelf(-0.6, 0.55, 2.2, 2.0)  # 주인공들이 책을 꺼내는 책장
     box((0, 2.48, 0.5), (12, 0.06, 1.0), mat("wainscot", srgb("#A9C3B0"), 0.8), 0, name="wainscot")
+    rug(-0.6, -0.4, 2.6, 1.4, "#9E6A5E")
+    plant(1.0, 0.6, 0.0, 1.0)
+    plant(-2.3, 0.6, 0.0, 0.9)
+    for lx in (-2.0, 0.6):
+        kit.capsule((lx, 0.4, 3.0), (lx, 0.4, 3.8), 0.01, METAL())
+        sphere((lx, 0.4, 2.95), (0.2, 0.2, 0.12), mat("pendant", (1, 0.85, 0.6), 0.4, emit=(1, 0.8, 0.5), emit_strength=4), name="pendant")
+    clock(3.0, 2.48, 3.4, 0.25)
     window(3.6, 2.45, 2.0, 1.0, 1.6, (1.0, 0.85, 0.65), 5)
     kit.world((0.75, 0.72, 0.68), 0.55)
     kit.sun((55, 0, 160), 4.0, (1.0, 0.85, 0.65), 4)
@@ -240,10 +346,8 @@ def library():
 def busstop():
     box((0, 0, -0.05), (20, 20, 0.1), mat("sidewalk", srgb("#CDB79C"), 0.8), 0, name="ground")
     box((0, -3.0, -0.04), (20, 3.0, 0.1), mat("road", srgb("#4A4A50"), 0.8), 0, name="road")
-    box((0, 1.0, 2.4), (3.2, 1.4, 0.08), mat("roof", srgb("#7A5A40"), 0.5, 0.2), 0.02, name="roof")
-    box((0, 1.65, 1.2), (3.2, 0.05, 2.3), mat("panel", srgb("#E9E1D3"), 0.8), 0, name="panel")
-    box((0, 1.62, 1.6), (2.2, 0.02, 1.0), mat("poster", srgb("#E8A87C"), 0.7), 0.01, name="poster")
-    box((0, 4.2, 1.5), (20, 0.3, 3.0), mat("brick", srgb("#C98E6A"), 0.85), 0, name="backwall")
+    box((0, 1.0, 2.4), (3.2, 1.4, 0.08), mat("roof", srgb("#C9A27E"), 0.5, 0.2), 0.02, name="roof")
+    box((0, 4.2, 0.45), (20, 0.3, 0.9), mat("brick", srgb("#C98E6A"), 0.85), 0.02, name="backwall")
     for sx in (-1.55, 1.55):
         box((sx, 1.0, 1.2), (0.07, 0.07, 2.4), METAL(), 0.005, name="post")
     box((0, 1.3, 0.45), (2.4, 0.4, 0.06), WOOD(), 0.01, name="bench")
@@ -251,6 +355,11 @@ def busstop():
     box((2.3, 0.2, 2.5), (0.5, 0.05, 0.5), mat("sign", srgb("#2E7A4E"), 0.5), 0.02, name="sign")
     for tx in (-4, 4.5):
         tree(tx, 3.5, 1.1)
+    for hx, col, rf in ((-5.5, "#E8D5BC", "#9A4E3A"), (-2.2, "#D9C2A8", "#5E6E8A"), (1.6, "#EADFCB", "#8A5A3A"), (5.2, "#E0C9B0", "#6E7E5A")):
+        house(hx, 6.5, 2.8, 2.4 + (hx % 2) * 0.4, col, rf)
+    sky(14)
+    street_lamp(-2.3, 0.3)
+    box((1.55, 0.95, 1.5), (0.03, 0.5, 0.7), mat("timetable", srgb("#F6F3EA"), 0.7), 0.01, name="timetable")
     kit.world((0.75, 0.72, 0.68), 0.55)
     kit.sun((55, 0, 160), 4.0, (1.0, 0.85, 0.65), 4)
     kit.area((0, -3.5, 3.5), (0, 0, 1), 450, 5, (1, 0.95, 0.9))
@@ -264,6 +373,15 @@ def schoolyard():
             box((wx * 2.0, 7.45, wz), (1.0, 0.05, 0.9), mat("bwin", (0.55, 0.65, 0.8), 0.2), 0, name="bwin")
     for tx in (-5, -2.5, 3, 5.5):
         tree(tx, 5, 1.2)
+    clock(0, 7.45, 5.2, 0.45)
+    sky(16)
+    for gx in (-1.2, 1.2):  # 축구 골대
+        kit.capsule((4.5 + gx, 3.2, 0), (4.5 + gx, 3.2, 1.6), 0.05, mat("goal", srgb("#F4F4F2"), 0.4))
+    kit.capsule((3.3, 3.2, 1.6), (5.7, 3.2, 1.6), 0.05, mat("goal", srgb("#F4F4F2"), 0.4))
+    box((-3.5, 2.5, 0.3), (1.6, 0.4, 0.06), WOOD(), 0.01, name="bench")
+    for i in range(-14, 15):
+        box((i * 1.0, 6.8, 0.6), (0.06, 0.06, 1.2), mat("fencepost", srgb("#4E6A52"), 0.6), 0, name="fp")
+    box((0, 6.8, 1.1), (29, 0.05, 0.06), mat("fencepost", srgb("#4E6A52"), 0.6), 0, name="frail")
     kit.world((0.95, 0.66, 0.5), 0.8)
     kit.sun((78, 0, 170), 3.2, (1.0, 0.62, 0.42), 3)
     kit.area((0, -4, 3), (0, 0, 1), 220, 4, (1.0, 0.78, 0.6))
