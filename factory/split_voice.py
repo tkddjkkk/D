@@ -69,8 +69,8 @@ def main():
         s, e = bounds[2 * i], bounds[2 * i + 1]
         out = ep_dir / "build" / f"s{i + 1:02}.wav"
         trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.audio, "-ss", f"{max(0, s - 0.05):.3f}", "-to", f"{e + 0.05:.3f}",
-                        "-af", f"{trim},areverse,{trim},areverse", "-ar", "24000", "-ac", "1", str(out)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.audio, "-ss", f"{max(0, s - 0.12):.3f}", "-to", f"{e + 0.08:.3f}",
+                        "-af", f"areverse,{trim},areverse,afade=t=in:d=0.03", "-ar", "24000", "-ac", "1", str(out)], check=True)
         print(f"s{i + 1:02} {s:6.2f}–{e:6.2f}  {t}")
 
 

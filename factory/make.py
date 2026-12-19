@@ -325,6 +325,11 @@ def srt_time(t):
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 
 
+LEAD = 0.35      # 장면 시작 후 말이 나오기까지(초)
+TAIL = 1.1       # 말이 끝난 뒤 다음 컷까지 여운(초)
+MIN_SCENE = 4.0  # 장면 최소 길이(초)
+
+
 def build(ep_dir, regen=False):
     ep = json.loads((ep_dir / "episode.json").read_text())
     work = ep_dir / "build"
@@ -343,7 +348,7 @@ def build(ep_dir, regen=False):
             images_ok = False
             print(f"  ! 이미지 생성 불가({e.code}: 무료 요금제는 이미지 생성이 막혀 있을 수 있어요) → 임시 그림 사용")
 
-    clips, srt, t = [], [], 0.0
+    clips, srt, t, audio_parts = [], [], 0.0, []
     scenes = list(ep["scenes"])
     if ep.get("card", {}).get("enabled", True):
         scenes.append({"card": True, "min_duration": ep["card"]["duration"], "narration": "", "subtitle": ""})
@@ -389,7 +394,8 @@ def build(ep_dir, regen=False):
             print(f"  · 장면 {i} 음성 생성")
             gen_tts(sc["narration"], wav_p)
         if sc["narration"] and wav_p.exists():  # Gemini로 만들었거나, 사람이 넣어 준 음성(split_voice.py)
-            dur = max(sc["min_duration"], wav_seconds(wav_p) + 0.5)
+            # 말 앞에 숨 고를 틈(LEAD), 말 뒤에 여운(TAIL)을 둬서 컷이 급하지 않게
+            dur = max(sc["min_duration"], MIN_SCENE, LEAD + wav_seconds(wav_p) + TAIL)
         else:  # 키 없음: 읽는 시간을 글자 수로 어림하고 무음으로 채움
             dur = max(sc["min_duration"], len(sc["narration"]) * 0.13 + 0.6)
             wav_p = work / "silence.wav"
@@ -404,21 +410,31 @@ def build(ep_dir, regen=False):
         run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-i", str(ov_p), "-i", str(wav_p),
              "-filter_complex",
              f"[0:v]scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},{zoom}[bg];"
-             f"[bg][1:v]overlay=0:0,fade=t=in:st=0:d=0.25,format=yuv420p[v];"
-             f"[2:a]apad,atrim=0:{dur:.3f},aresample={SAMPLE_RATE}[a]",
-             "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}", "-r", str(FPS),
-             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4500k", "-bufsize", "9000k", "-c:a", "aac", "-b:a", "160k", str(clip_p)])
+             f"[bg][1:v]overlay=0:0,fade=t=in:st=0:d=0.3,format=yuv420p[v]",
+             "-map", "[v]", "-an", "-t", f"{dur:.3f}", "-r", str(FPS),
+             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4500k", "-bufsize", "9000k", str(clip_p)])
         clips.append(clip_p)
+        # 음성은 장면마다 AAC로 자르지 않고 PCM으로 이어 붙인 뒤 한 번만 인코딩 (첫소리 끊김 방지)
+        nframes = int(round(dur * FPS)) / FPS
+        with wave.open(str(wav_p)) as w:
+            pcm = w.readframes(w.getnframes())
+        lead = 0 if wav_p.name == "silence.wav" else int(SAMPLE_RATE * LEAD)
+        total = int(SAMPLE_RATE * nframes)
+        voice = (b"\x00\x00" * lead + pcm)[: total * 2]
+        audio_parts.append(voice + b"\x00\x00" * (total - len(voice) // 2))
         if sc["narration"]:
-            srt.append(f"{len(srt) + 1}\n{srt_time(t)} --> {srt_time(t + dur)}\n{sc['narration']}\n")
-        t += dur
+            srt.append(f"{len(srt) + 1}\n{srt_time(t + LEAD)} --> {srt_time(t + dur)}\n{sc['narration']}\n")
+        t += int(round(dur * FPS)) / FPS
         print(f"  ✓ 장면 {i}  {dur:.1f}초")
 
     # 5) 이어붙이기 + 배경음(있으면)
     lst = work / "clips.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     joined = work / "joined.mp4"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+    voice_p = work / "voice_all.wav"
+    write_wav(voice_p, b"".join(audio_parts))
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(voice_p),
+         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(joined)])
     out = ep_dir / f"{ep['id']}.mp4"
     bgm = ROOT / "assets/bgm.mp3"
     if bgm.exists():
