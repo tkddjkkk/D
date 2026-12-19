@@ -128,7 +128,7 @@ SKIN = "#E8C3A0"
 
 
 def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0.0, head_turn=0.0,
-              look_down=0.0, bangs_lift=0.0, blush=False, expression="neutral"):
+              look_down=0.0, bangs_lift=0.0, blush=False, expression="neutral", eyes_closed=False, rig=False):
     """kind: yunjae(덥수룩 앞머리, 크림 니트) / seoa(단발, 남색 블레이저) / extra(회색 옷) / franklin, rival(18세기 신사)
     pose: "다리+팔"  다리 = stand / sit / walk / lie,  팔 = down / forward / desk / hug / shake
     bangs_lift: 0=눈을 덮은 앞머리, 1=바람에 넘어가 눈이 드러남
@@ -219,32 +219,46 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
     eye_y = -hr * 0.92
     eye_z = hr * 0.95 + (-0.02 if expression != "sad" else -0.03)
     for s in (-1, 1):
-        sphere((0.105 * s, eye_y, eye_z), (0.042, 0.02, 0.052), eye, neck, f"eye{s}")
-        sphere((0.105 * s + 0.012, eye_y - 0.014, eye_z + 0.018), (0.011, 0.006, 0.011), white, neck, f"glint{s}")
+        if eyes_closed:  # 깜빡임: 가는 선 눈
+            sphere((0.105 * s, eye_y, eye_z - 0.01), (0.045, 0.018, 0.011), eye, neck, f"eye{s}")
+        elif kind == "yunjae":  # 윤재: 조금 더 크고 맑은 눈 + 반짝이 두 개 + 얇은 눈썹 + 콧대
+            sphere((0.11 * s, eye_y, eye_z), (0.048, 0.02, 0.06), eye, neck, f"eye{s}")
+            sphere((0.11 * s + 0.014, eye_y - 0.016, eye_z + 0.022), (0.014, 0.006, 0.014), white, neck, f"glint{s}")
+            sphere((0.11 * s - 0.012, eye_y - 0.016, eye_z - 0.022), (0.007, 0.004, 0.007), white, neck, f"glint2{s}")
+            brow = sphere((0.11 * s, eye_y + 0.01, eye_z + 0.095), (0.055, 0.012, 0.011), mat("brow", srgb("#2A1C16"), 0.6), neck, f"brow{s}")
+            brow.rotation_euler = (0, math.radians(-8 * s), 0)
+        else:
+            sphere((0.105 * s, eye_y, eye_z), (0.042, 0.02, 0.052), eye, neck, f"eye{s}")
+            sphere((0.105 * s + 0.012, eye_y - 0.014, eye_z + 0.018), (0.011, 0.006, 0.011), white, neck, f"glint{s}")
         if blush:
             sphere((0.19 * s, -hr * 0.8, eye_z - 0.08), (0.06, 0.02, 0.035),
                    mat("blush", srgb("#F08C8C"), 0.7), neck, f"blush{s}")
-    mouth_w = 0.05 if expression == "smile" else 0.03
+    if kind == "yunjae":  # 작은 콧날 그림자
+        sphere((0, -hr * 0.95, eye_z - 0.06), (0.016, 0.012, 0.022), mat("nose", srgb("#D9A887"), 0.6), neck, "nose")
+    mouth_w = 0.05 if expression == "smile" else (0.026 if kind == "yunjae" else 0.03)
     sphere((0, -hr * 0.93, eye_z - 0.12), (mouth_w, 0.01, 0.012 if expression != "smile" else 0.018),
            mat("mouth", srgb("#5A2E2A"), 0.5), neck, "mouth")
     # 머리카락
     hz = hr * 0.95
     if kind == "yunjae":
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
-        # 앞머리: 얼굴 앞면에서 머리카락 아래 끝이 눈 가운데(덮음) 또는 이마 위(넘김)에 오도록 계산된 덩어리
-        cz = hz + 0.04 + bangs_lift * 0.105
-        sphere((0, -0.02 + bangs_lift * 0.02, cz), (hr * 1.04, hr * 0.98 - bangs_lift * 0.01, hr * 0.8), hair, neck, "front_mass")
-        if bangs_lift < 0.5:
-            # 아래로 삐친 가닥: 눈을 반쯤 가림
-            pass
-        else:
-            # 바람에 넘어간 가닥: 위로 솟음
-            t = sphere((0.03, -0.26, hz + 0.27), (hr * 0.8, 0.12, 0.07), hair, neck, "swept")
-            t.rotation_euler = (math.radians(35), 0, math.radians(-6))
+        # 앞머리: 이마 위 덩어리 + 아래로 내려온 가닥들. 가닥 사이로 눈이 살짝 보인다(잘생김 포인트)
+        sphere((0, -0.02, hz + 0.19 + bangs_lift * 0.04), (hr * 1.04, hr * 0.97, hr * 0.74), hair, neck, "front_mass")
+        for sx in (-1, 1):  # 귀 옆으로 내려오는 옆머리, 뒷머리 볼륨
+            sphere((0.37 * sx, 0.02, hz - 0.02), (0.08, 0.13, 0.2), hair, neck, f"side_lock{sx}")
+        sphere((0, 0.2, hz - 0.12), (hr * 0.95, hr * 0.6, 0.25), hair, neck, "nape")
+        for i, (bx, ln, tilt) in enumerate(((-0.29, 0.15, -18), (-0.19, 0.13, -8), (0.0, 0.15, 4), (0.19, 0.13, 10), (0.29, 0.15, 18))):
+            zc = hz + 0.15 - ln * 0.5 + bangs_lift * 0.16
+            yy = -hr * 0.95 * math.sqrt(max(0.05, 1 - (bx / hr) ** 2 - ((zc - hz) / hr) ** 2)) - 0.015
+            st = sphere((bx, yy, zc), (0.06, 0.035, ln), hair, neck, "bang_strand")
+            st.rotation_euler = (math.radians(-12 - bangs_lift * 50), math.radians(tilt), 0)
     elif kind == "seoa":
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
-        sphere((0, 0.1, hz - 0.12), (hr * 1.13, hr * 0.9, hr * 0.72), hair, neck, "hair_bob")
-        sphere((0, 0.0, hz + 0.16), (hr * 1.04, hr * 0.97, hr * 0.78), hair, neck, "front_mass")
+        # 긴 생머리: 뒤로 길게 + 얼굴 양옆으로 곧게 떨어지는 머리, 이마에는 가벼운 앞머리
+        sphere((0, 0.15, hz - 0.22), (hr * 1.04, hr * 0.58, 0.56), hair, neck, "hair_long")
+        for sx in (-1, 1):
+            sphere((0.36 * sx, -0.02, hz - 0.22), (0.075, 0.1, 0.42), hair, neck, f"hair_side{sx}")
+        sphere((0, 0.0, hz + 0.18), (hr * 1.04, hr * 0.97, hr * 0.74), hair, neck, "front_mass")
     elif kind == "extra_girl":  # 묶은 머리
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
         sphere((0, 0.0, hz + 0.17), (hr * 1.04, hr * 0.97, hr * 0.75), hair, neck, "front_mass")
@@ -257,7 +271,41 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         sphere((0, 0.06, hz + 0.08), (hr * 1.08, hr * 1.02, hr * 0.95), hair, neck, "hair_cap")
     if lying:
         root.rotation_euler[0] = math.radians(-90)
+    if rig:
+        _rig(root, neck, hip_z, sh_z)
     return root
+
+
+def _rig(root, neck, hip_z, sh_z):
+    """애니메이션용: 팔(어깨)·다리(엉덩이)·몸통(골반) 관절 축을 만들어 부위별로 돌릴 수 있게 한다.
+    root["joints"]에 이름 목록을 남긴다: armL/armR/legL/legR/body/neck"""
+    def pivot(name, loc, parent):
+        e = empty(root.name + "_" + name, (0, 0, 0))
+        e.parent = parent
+        e.location = loc
+        return e
+
+    bpy.context.view_layer.update()
+    body = pivot("body", (0, 0, hip_z), root)
+    groups = {}
+    for s, side in ((-1, "L"), (1, "R")):
+        groups["arm" + side] = (pivot("arm" + side, (0.23 * s, 0, sh_z - hip_z), body), (f"arm{s}", f"hand{s}"))
+        groups["leg" + side] = (pivot("leg" + side, (0.11 * s, 0, hip_z), root), (f"leg{s}", f"shoe{s}", f"thigh{s}", f"shin{s}"))
+    bpy.context.view_layer.update()
+    for o in list(root.children):
+        if o in (body,) or o.type == "EMPTY" and o is not neck:
+            continue
+        base = o.name.split(".")[0]
+        target = None
+        for g, (pv, prefixes) in groups.items():
+            if any(base == p or base.startswith(p + "_") for p in prefixes):
+                target = pv
+        if target is None:
+            target = body  # 몸통, 치마, 셔츠, 넥타이, 머리(neck)
+        wl = o.matrix_world.copy()
+        o.parent = target
+        o.matrix_world = wl
+    root["joints"] = True
 
 
 # ------------------------------------------------------------------ 조명/카메라

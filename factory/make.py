@@ -22,6 +22,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import anim
 import stickers as stk
 
 ROOT = Path(__file__).resolve().parent
@@ -385,6 +386,10 @@ def build(ep_dir, regen=False):
             images_ok = False
             print(f"  ! 이미지 생성 불가({e.code}: 무료 요금제는 이미지 생성이 막혀 있을 수 있어요) → 임시 그림 사용")
 
+    if ep.get("sprites"):  # 종이인형 애니메이션용 캐릭터 그림 (이미 있으면 건너뜀)
+        print("  · 캐릭터 스프라이트 렌더링")
+        subprocess.run([str(BLENDER_PY), str(ROOT / "blender/render_sprites.py"), str(ep_dir)]
+                       + (["--force"] if regen else []), check=True, stdout=subprocess.DEVNULL)
     clips, srt, t, audio_parts = [], [], 0.0, []
     scenes = list(ep["scenes"])
     if ep.get("card", {}).get("enabled", True):
@@ -444,8 +449,28 @@ def build(ep_dir, regen=False):
         # 4) 장면 클립: 그림이면 카메라 움직임, AI 애니메이션 영상(video)이 있으면 그 영상 + 자막 + 만화 효과
         frames = int(dur * FPS)
         stk_args, stk_chain, last = stk.ffmpeg_inputs_and_filter(sc.get("stickers", []), work, f"s{i:02}", 2, "bg")
-        if sc.get("video"):
-            vp = ep_dir / sc["video"]
+        if sc.get("animate"):  # 부위별 캐릭터 애니메이션(Blender) + 배경 그림 합성
+            print(f"  · 장면 {i} 캐릭터 애니메이션 렌더링")
+            spec = dict(sc["animate"], dur=dur, seed=i)
+            spec_p, fdir = work / f"s{i:02}_anim.json", work / f"s{i:02}_frames"
+            spec_p.write_text(json.dumps(spec, ensure_ascii=False))
+            old = (fdir / "spec.json").read_text() if (fdir / "spec.json").exists() else ""
+            if regen or old != spec_p.read_text():
+                subprocess.run(["rm", "-rf", str(fdir)])
+                subprocess.run([str(BLENDER_PY), str(ROOT / "blender/animate.py"), str(spec_p), str(fdir)],
+                               check=True, stdout=subprocess.DEVNULL)
+                (fdir / "spec.json").write_text(spec_p.read_text())
+            fps_a = spec.get("fps", 12)
+            run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-framerate", str(fps_a), "-i", str(fdir / "f%04d.png"),
+                 "-filter_complex", f"[0:v]scale={W}:{H}[b];[1:v]scale={W}:{H}:flags=lanczos[c];"
+                 f"[b][c]overlay=0:0:eof_action=repeat,fps={FPS},format=yuv420p[v]",
+                 "-map", "[v]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", "18", str(work / f"s{i:02}_anim.mp4")])
+        if sc.get("cast"):  # 종이인형 애니메이션: 배경(3D 렌더) 위에 캐릭터 스프라이트를 단순하게 움직임
+            print(f"  · 장면 {i} 애니메이션 합성")
+            anim.render_scene(img_p, sc["cast"], dur, work / "sprites", work / f"s{i:02}_anim.mp4", seed=i,
+                              cam=sc.get("cam"))
+        if sc.get("video") or sc.get("cast") or sc.get("animate"):
+            vp = work / f"s{i:02}_anim.mp4" if (sc.get("cast") or sc.get("animate")) else ep_dir / sc["video"]
             vlen = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                          str(vp)], capture_output=True, text=True).stdout.strip())
             slow = max(1.0, min(dur / vlen, 1.3))  # 장면보다 짧으면 살짝 느리게, 그래도 모자라면 마지막 장면 유지

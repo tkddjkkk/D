@@ -595,9 +595,92 @@ def shop_interior(kind="bookstore", seed=5):
     kit.area((0, 2.4, 2.2), (0, 0, 1.2), 160, 2.0, NEON["purple"])
 
 
+# ------------------------------------------------------------------ 홍대 (단순하고 장난감 같은 느낌)
+def _win(x, y, z, w, h, color=(1.0, 0.8, 0.5), strength=0.6, arch=False):
+    box((x, y - 0.02, z), (w, 0.04, h), mat("hwin%.2f" % color[2], color, 0.5, emit=color, emit_strength=strength), 0.0, name="win")
+    if arch:
+        sphere((x, y - 0.02, z + h / 2), (w / 2, 0.02, w / 2), mat("hwin%.2f" % color[2], color, 0.5, emit=color, emit_strength=strength), name="arch")
+
+
+def _bldg(x, y, w, h, color, d=2.0):
+    box((x, y + d / 2, h / 2), (w, d, h), mat("bd" + color, srgb(color), 0.9, 0.1), 0.04, name="bldg")
+    box((x, y + d / 2, h + 0.06), (w + 0.12, d + 0.12, 0.12), mat("trim", srgb("#3A3440"), 0.8), 0.02, name="trim")
+
+
+def namsan_tower(x, y, s=1.0):
+    """남산타워: 산 위에 하얀 기둥 + 둥근 전망대 + 빨간 안테나, 불이 켜진 모습."""
+    sphere((x, y + 4, 0), (9 * s, 3 * s, 4.2 * s), mat("hill", srgb("#1E2A44"), 1.0), name="hill")
+    base = 4.0 * s
+    glow = mat("tower", srgb("#F4EEE6"), 0.5, emit=(1, 0.95, 0.85), emit_strength=1.2)
+    kit.capsule((x, y, base), (x, y, base + 4.2 * s), 0.18 * s, glow)
+    sphere((x, y, base + 4.3 * s), (0.75 * s, 0.75 * s, 0.32 * s), glow, name="deck")
+    sphere((x, y, base + 4.75 * s), (0.5 * s, 0.5 * s, 0.22 * s), mat("deck2", srgb("#8FD3FF"), 0.4, emit=(0.5, 0.8, 1), emit_strength=3), name="deck2")
+    kit.capsule((x, y, base + 4.9 * s), (x, y, base + 6.6 * s), 0.07 * s, mat("antenna", (1, 0.2, 0.2), 0.4, emit=(1, 0.15, 0.1), emit_strength=4))
+
+
+def hongdae(seed=1, tower_x=0.6, sign_set=0):
+    """홍대 걷고싶은거리 느낌: 낮은 건물마다 다른 색과 모양, 가운데 골목 너머로 남산타워."""
+    # 바닥: 무광 보도블록(반사 없음) + 차도 + 연석
+    box((0, 3, -0.05), (40, 12, 0.1), mat("hpave", srgb("#8E8796"), 0.95, 0.1), 0, name="pave")
+    box((0, -9.0, -0.06), (60, 16, 0.1), mat("hroad", srgb("#4A4652"), 0.95, 0.1), 0, name="road")
+    box((0, -1.0, 0.04), (40, 0.2, 0.08), mat("hcurb", srgb("#B8B2BE"), 0.9), 0.01, name="curb")
+    for i in range(-12, 13):  # 차선
+        box((i * 1.6, -3.2, 0.0), (0.8, 0.12, 0.01), mat("lane", srgb("#E8E0C8"), 0.9), 0, name="lane")
+    # 하늘 + 달 + 남산타워
+    sky(40, (0.06, 0.08, 0.22), (0.34, 0.22, 0.42))
+    sphere((-3.2, 38, 19), (1.0, 0.2, 1.0), mat("moon", (1, 0.97, 0.85), 0.5, emit=(1, 0.95, 0.8), emit_strength=3), name="moon")
+    namsan_tower(tower_x, 30, 1.6)
+    # 골목 끝 작은 건물들
+    rnd = random.Random(seed)
+    for bx, col in ((-2.6, "#F2C14E"), (-0.6, "#9B7FD1"), (1.6, "#5FB7A8"), (3.4, "#E07A7A")):
+        h = rnd.uniform(2.2, 3.4)
+        _bldg(bx, 13, 1.9, h, col)
+        for k in range(2):
+            _win(bx + (k - 0.5) * 0.8, 13, h * 0.6, 0.45, 0.5, (1, 0.82, 0.55), 1.0)
+    pal = rnd.sample(["#B4553E", "#F4B6C2", "#7CCFB8", "#F2C14E", "#9BB7E8", "#C9A2E0", "#F29E6B"], 3)
+    signs = [("카페", "pink", "LIVE", "cyan", "노래방", "yellow"), ("디저트", "orange", "BAR", "purple", "코인노래", "green")][sign_set % 2]
+    # 왼쪽 1: 빨간 벽돌 3층, 아치 창문, 옥상 물탱크
+    _bldg(-5.4, 3.4, 2.6, 5.2, pal[0])
+    for row in range(3):
+        for col in (-0.7, 0, 0.7):
+            _win(-5.4 + col, 3.4, 1.1 + row * 1.5, 0.4, 0.6, (1, 0.8, 0.5), 1.1, arch=True)
+    kit.capsule((-5.0, 4.0, 5.3), (-5.0, 4.0, 6.0), 0.35, mat("tank", srgb("#4F8FC9"), 0.7))
+    # 왼쪽 2: 파스텔 분홍 카페, 줄무늬 차양, 큰 통유리
+    _bldg(-2.5, 3.0, 2.8, 3.6, pal[1])
+    box((-2.5, 2.98, 0.85), (2.3, 0.04, 1.5), mat("cafeglass", (1, 0.85, 0.6), 0.3, emit=(1, 0.7, 0.4), emit_strength=0.7), 0, name="glass")
+    for k in range(7):
+        box((-3.75 + k * 0.42, 2.7, 1.9), (0.42, 0.7, 0.08), mat("awn%d" % (k % 2), srgb("#E84A6F" if k % 2 else "#FFFFFF"), 0.8), 0.01, name="awning", rot=(math.radians(-25), 0, 0))
+    sign_board(-2.5, 2.95, 2.75, 1.6, 0.5, signs[1], signs[0], bg="#3A2030")
+    _win(-3.1, 3.0, 3.1, 0.5, 0.5, (1, 0.8, 0.5)); _win(-1.9, 3.0, 3.1, 0.5, 0.5, (1, 0.8, 0.5))
+    # 오른쪽 1: 민트색, 동그란 창, 세로 간판
+    _bldg(2.6, 3.0, 2.6, 4.6, pal[2])
+    sphere((2.6, 2.97, 3.3), (0.55, 0.03, 0.55), mat("roundwin", (0.75, 0.9, 1), 0.3, emit=(0.7, 0.88, 1), emit_strength=0.6), name="round")
+    box((2.6, 2.97, 0.85), (1.8, 0.04, 1.3), mat("cafeglass", (1, 0.85, 0.6), 0.3, emit=(1, 0.7, 0.4), emit_strength=0.7), 0, name="glass")
+    sign_board(1.45, 2.85, 2.4, 0.45, 1.8, signs[5], signs[4], vertical=True)
+    # 오른쪽 2: 까만 공연장 건물, 알록달록 그래피티 판, LIVE 네온
+    _bldg(5.3, 3.4, 2.6, 4.0, "#2E2B36")
+    for k in range(9):
+        c = rnd.choice(["#FF5DA2", "#4FD1FF", "#FFD84D", "#7CFF8A", "#B07CFF"])
+        box((4.3 + rnd.uniform(0, 2.0), 3.36, rnd.uniform(0.4, 1.8)), (rnd.uniform(0.3, 0.7), 0.03, rnd.uniform(0.2, 0.5)),
+            mat("graf" + c, srgb(c), 0.7), 0.0, name="graffiti")
+    sign_board(5.3, 3.35, 3.0, 1.4, 0.55, signs[3], signs[2])
+    # 거리 소품: 가로등, 가로수, 골목 위 전구줄
+    for lx in (-3.9, 4.0):
+        street_lamp(lx, 1.6, 3.2)
+        kit.point((lx, 1.6, 3.0), 120, (1, 0.8, 0.5), 0.2)
+    tree(-7.2, 2.4, 1.1)
+    tree(7.4, 2.4, 1.0)
+    string_lights(-1.1, 1.3, 3.6, 3.4, 9)
+    string_lights(-1.1, 1.3, 6.0, 3.0, 9)
+    # 조명: 밝은 주변광으로 그림자를 부드럽고 단순하게
+    kit.world((0.07, 0.09, 0.25), 1.0)
+    kit.area((-1.5, -4.0, 4.0), (0, 2, 1.2), 500, 6, (1.0, 0.88, 0.75))
+    kit.area((0, -1, 6), (0, 3, 0), 300, 8, (0.7, 0.7, 1.0))
+
+
 SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
         "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
-        "downtown": downtown, "shop": shop_interior}
+        "downtown": downtown, "shop": shop_interior, "hongdae": hongdae}
 
 def headlights(x, y, z=0.55, power=900):
     """다가오는 차의 전조등 두 개 + 눈부신 빛 (인물 쪽을 향함)."""
