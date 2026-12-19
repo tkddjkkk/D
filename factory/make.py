@@ -98,8 +98,11 @@ def gen_tts(text, out):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
                         f"{trim},areverse,{trim},areverse,atempo={TTS_SPEED}", "-ar", str(SAMPLE_RATE), "-ac", "1", str(out)], check=True)
         raw.unlink()
-        if trim_noise_tail(out):
-            print("    (끝 잡음 제거)")
+        cuts = 0
+        while trim_noise_tail(out) and cuts < 5:  # 잡음이 여러 번 붙어 있을 수 있음
+            cuts += 1
+        if cuts:
+            print(f"    (끝 잡음 {cuts}개 제거)")
         return
     raise RuntimeError(f"음성이 오지 않았어요: {json.dumps(resp)[:300]}")
 
@@ -119,7 +122,7 @@ def trim_noise_tail(path, win=0.01):
     while k >= 0 and rms[k] < 300:    # 그 앞의 무음
         k -= 1
         quiet += 1
-    if 0 < loud <= 30 and quiet >= 2:
+    if 0 < loud <= 30 and (quiet >= 2 or len(rms) - 1 - k <= 40):
         cut = (k + 1) * n
         with wave.open(str(path), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
