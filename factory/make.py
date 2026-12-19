@@ -244,7 +244,7 @@ def build(ep_dir, regen=False):
              f"[bg][1:v]overlay=0:0,fade=t=in:st=0:d=0.25,format=yuv420p[v];"
              f"[2:a]apad,atrim=0:{dur:.3f},aresample={SAMPLE_RATE}[a]",
              "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}", "-r", str(FPS),
-             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "160k", str(clip_p)])
+             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4500k", "-bufsize", "9000k", "-c:a", "aac", "-b:a", "160k", str(clip_p)])
         clips.append(clip_p)
         if sc["narration"]:
             srt.append(f"{len(srt) + 1}\n{srt_time(t)} --> {srt_time(t + dur)}\n{sc['narration']}\n")
@@ -261,9 +261,9 @@ def build(ep_dir, regen=False):
     if bgm.exists():
         run(["ffmpeg", "-y", "-i", str(joined), "-stream_loop", "-1", "-i", str(bgm), "-filter_complex",
              "[1:a]volume=0.12[b];[0:a][b]amix=inputs=2:duration=first:normalize=0[a]",
-             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-shortest", str(out)])
+             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-shortest", "-movflags", "+faststart", str(out)])
     else:
-        joined.replace(out)
+        run(["ffmpeg", "-y", "-i", str(joined), "-c", "copy", "-movflags", "+faststart", str(out)])
 
     (ep_dir / f"{ep['id']}.srt").write_text("\n".join(srt))
     u = ep["upload"]
