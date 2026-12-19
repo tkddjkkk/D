@@ -98,8 +98,34 @@ def gen_tts(text, out):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
                         f"{trim},areverse,{trim},areverse,atempo={TTS_SPEED}", "-ar", str(SAMPLE_RATE), "-ac", "1", str(out)], check=True)
         raw.unlink()
+        if trim_noise_tail(out):
+            print("    (끝 잡음 제거)")
         return
     raise RuntimeError(f"음성이 오지 않았어요: {json.dumps(resp)[:300]}")
+
+
+def trim_noise_tail(path, win=0.01):
+    """TTS가 끝에 붙이는 '치익' 잡음(무음 뒤에 오는 짧고 아주 큰 소리)을 잘라낸다."""
+    import array
+    with wave.open(str(path)) as w:
+        rate, data = w.getframerate(), array.array("h", w.readframes(w.getnframes()))
+    n = int(rate * win)
+    rms = [(sum(x * x for x in data[k:k + n]) / n) ** 0.5 for k in range(0, len(data) - n + 1, n)]
+    k = len(rms) - 1
+    while k >= 0 and rms[k] > 8000:   # 끝에서부터 아주 큰 구간
+        k -= 1
+    loud = len(rms) - 1 - k
+    quiet = 0
+    while k >= 0 and rms[k] < 300:    # 그 앞의 무음
+        k -= 1
+        quiet += 1
+    if 0 < loud <= 30 and quiet >= 2:
+        cut = (k + 1) * n
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+            w.writeframes(data[:cut].tobytes())
+        return True
+    return False
 
 
 def write_wav(path, pcm):
@@ -177,6 +203,50 @@ def card_image(ep):
     return img
 
 
+def chalk_board(img_p, out_p, board, rect):
+    """칠판 영역(rect: 화면 비율)에 분필 글씨로 용어를 쓴다."""
+    import random
+    img = Image.open(img_p).convert("RGBA")
+    iw, ih = img.size
+    # 칠판이 화면보다 넓으면 보이는 부분 안에만 쓴다 (줌인까지 고려해 여유를 둠)
+    x0, x1 = max(rect["x0"], 0.1) * iw, min(rect["x1"], 0.9) * iw
+    y0, y1 = max(rect["y0"], 0.28) * ih, min(rect["y1"], 0.95) * ih
+    bw, bh = x1 - x0, y1 - y0
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    white, yellow = (245, 243, 235, 235), (250, 220, 110, 235)
+
+    def line(text, rel_y, size, color, font_path=FONT_HAND):
+        f = font(font_path, int(size))
+        while d.textlength(text, font=f) > bw * 0.9 and f.size > 20:
+            f = font(font_path, f.size - 4)
+        x = x0 + (bw - d.textlength(text, font=f)) / 2
+        d.text((x, y0 + bh * rel_y), text, font=f, fill=color)
+        return f
+
+    s = bh / 10
+    if board.get("label"):
+        line(board["label"], 0.06, s * 0.95, yellow)
+    line(board["title_ko"], 0.2, s * 1.9, white)
+    line(board["title_en"], 0.43, s * 1.05, white)
+    d.line((x0 + bw * 0.2, y0 + bh * 0.58, x1 - bw * 0.2, y0 + bh * 0.585), fill=(245, 243, 235, 160), width=max(3, int(s * 0.08)))
+    for k, t in enumerate(board["lines"]):
+        line(t, 0.63 + k * 0.13, s * 1.05, white)
+    line(board["source"], 0.9, s * 0.6, (220, 218, 210, 170))
+    # 분필 질감: 글씨를 군데군데 비우고 살짝 번지게
+    rnd = random.Random(3)
+    mask = Image.new("L", img.size, 255)
+    md = ImageDraw.Draw(mask)
+    for _ in range(int(iw * ih / 900)):
+        px, py = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        md.point((px, py), fill=rnd.randint(0, 140))
+    a = layer.getchannel("A")
+    layer.putalpha(Image.composite(a, Image.new("L", img.size, 0), mask))
+    layer = layer.filter(ImageFilter.GaussianBlur(0.8))
+    img.alpha_composite(layer)
+    img.convert("RGB").save(out_p)
+
+
 def placeholder(prompt, i):
     """API 키가 없을 때 쓰는 임시 장면 그림."""
     top, bottom = (70, 90, 130), (190, 160, 140)
@@ -232,7 +302,9 @@ def build(ep_dir, regen=False):
             print(f"  ! 이미지 생성 불가({e.code}: 무료 요금제는 이미지 생성이 막혀 있을 수 있어요) → 임시 그림 사용")
 
     clips, srt, t = [], [], 0.0
-    scenes = ep["scenes"] + [{"card": True, "min_duration": ep["card"]["duration"], "narration": "", "subtitle": ""}]
+    scenes = list(ep["scenes"])
+    if ep.get("card", {}).get("enabled", True):
+        scenes.append({"card": True, "min_duration": ep["card"]["duration"], "narration": "", "subtitle": ""})
     for i, sc in enumerate(scenes, 1):
         img_p, wav_p, ov_p, clip_p = (work / f"s{i:02}{ext}" for ext in (".png", ".wav", "_ov.png", ".mp4"))
 
@@ -248,6 +320,12 @@ def build(ep_dir, regen=False):
             Image.merge("RGB", [g.point(lambda v: min(255, int(v * 1.08 + 12))), g.point(lambda v: int(v * 0.9 + 8)),
                                 g.point(lambda v: int(v * 0.7))]).save(sep)
             img_p = sep
+        if sc.get("board") and img_p.exists():
+            rect_p = img_p.with_suffix(".board.json")
+            if rect_p.exists():
+                chalk_p = work / f"s{i:02}_chalk.png"
+                chalk_board(img_p, chalk_p, sc["board"], json.loads(rect_p.read_text()))
+                img_p = chalk_p
         if sc.get("card"):
             card_image(ep).save(img_p)
         elif s3d:

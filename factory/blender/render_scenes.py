@@ -10,6 +10,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
 import kit  # noqa: E402
 import sets  # noqa: E402
 
@@ -49,6 +52,13 @@ def main():
         build_scene(sc["scene3d"])
         path = out / (f"preview_s{i:02}.png" if a.preview else f"s{i:02}.png")
         kit.render(path, samples=16 if a.preview else 64, res_pct=35 if a.preview else 100)
+        board = bpy.data.objects.get("board")
+        if board is not None:  # 칠판 위치(화면 비율 좌표)를 저장 → make.py가 분필 글씨를 그 안에 씀
+            from bpy_extras.object_utils import world_to_camera_view
+            scn = bpy.context.scene
+            pts = [world_to_camera_view(scn, scn.camera, board.matrix_world @ Vector(c)) for c in board.bound_box]
+            xs, ys = [q.x for q in pts], [1 - q.y for q in pts]
+            path.with_suffix(".board.json").write_text(json.dumps({"x0": min(xs), "x1": max(xs), "y0": min(ys), "y1": max(ys)}))
         print(f"✓ 장면 {i} → {path.name}", flush=True)
 
 

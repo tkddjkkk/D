@@ -391,24 +391,33 @@
     },
     {
       "narration": "이러한 효과를, 벤저민 프랭클린 효과라고 해요.",
-      "subtitle": "Benjamin Franklin Effect\n벤저민 프랭클린 효과",
+      "subtitle": "",
       "image_prompt": "a dark green classroom chalkboard with chalk dust floating in a sunbeam, empty and atmospheric, a piece of chalk on the ledge",
-      "min_duration": 4.5,
+      "min_duration": 6.5,
       "scene3d": {
         "set": "chalkboard",
         "camera": {
           "pos": [
-            0.4,
-            -2.4,
-            1.5
+            0,
+            -2.5,
+            1.7
           ],
           "target": [
             0,
             0.18,
-            1.55
+            1.72
           ],
-          "lens": 30
+          "lens": 32
         }
+      },
+      "board": {
+        "title_ko": "벤저민 프랭클린 효과",
+        "title_en": "Benjamin Franklin Effect",
+        "lines": [
+          "누군가를 도와주면",
+          "그 사람을 더 좋아하게 된다"
+        ],
+        "source": "Jecker & Landy, 1969"
       }
     }
   ],
@@ -417,7 +426,8 @@
     "term_en": "Benjamin Franklin Effect",
     "summary": "누군가를 도와주면\n그 사람을 더 좋아하게 되는 현상",
     "source": "Jecker & Landy (1969)",
-    "duration": 3
+    "duration": 3,
+    "enabled": false
   },
   "upload": {
     "title": "도와줬을 뿐인데 왜 자꾸 신경 쓰일까? #벤저민프랭클린효과 #심리학",
