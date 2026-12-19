@@ -22,6 +22,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import stickers as stk
+
 ROOT = Path(__file__).resolve().parent
 FONT_BOLD = str(ROOT / "assets/fonts/BlackHanSans-Regular.ttf")
 FONT_HAND = str(ROOT / "assets/fonts/NanumPenScript-Regular.ttf")
@@ -439,13 +441,24 @@ def build(ep_dir, regen=False):
         # 3) 자막 레이어
         (Image.new("RGBA", (W, H)) if sc.get("card") else overlay(ep, sc["subtitle"])).save(ov_p)
 
-        # 4) 장면 클립: 천천히 줌인(켄 번스) + 자막 + 음성
+        # 4) 장면 클립: 그림이면 카메라 움직임, AI 애니메이션 영상(video)이 있으면 그 영상 + 자막 + 만화 효과
         frames = int(dur * FPS)
-        zoom = camera_move(i, frames, dur, sc.get("move"))
-        run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-i", str(ov_p), "-i", str(wav_p),
-             "-filter_complex",
-             f"[0:v]scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},{zoom}[bg];"
-             f"[bg][1:v]overlay=0:0,fade=t=in:st=0:d=0.3,format=yuv420p[v]",
+        stk_args, stk_chain, last = stk.ffmpeg_inputs_and_filter(sc.get("stickers", []), work, f"s{i:02}", 2, "bg")
+        if sc.get("video"):
+            vp = ep_dir / sc["video"]
+            vlen = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                         str(vp)], capture_output=True, text=True).stdout.strip())
+            slow = max(1.0, min(dur / vlen, 1.3))  # 장면보다 짧으면 살짝 느리게, 그래도 모자라면 마지막 장면 유지
+            src = ["-i", str(vp)]
+            first = (f"[0:v]setpts={slow:.3f}*(PTS-STARTPTS),fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,"
+                     f"crop={W}:{H},tpad=stop_mode=clone:stop_duration=20[bg]")
+        else:
+            zoom = camera_move(i, frames, dur, sc.get("move"))
+            src = ["-loop", "1", "-i", str(img_p)]
+            first = f"[0:v]scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},{zoom}[bg]"
+        run(["ffmpeg", "-y", *src, "-loop", "1", "-i", str(ov_p), *stk_args,
+             "-filter_complex", ";".join([first, *stk_chain,
+                                          f"[{last}][1:v]overlay=0:0,fade=t=in:st=0:d=0.3,format=yuv420p[v]"]),
              "-map", "[v]", "-an", "-t", f"{dur:.3f}", "-r", str(FPS),
              "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "4500k", "-bufsize", "9000k", str(clip_p)])
         clips.append(clip_p)
@@ -456,7 +469,11 @@ def build(ep_dir, regen=False):
         lead = 0 if wav_p.name == "silence.wav" else int(SAMPLE_RATE * LEAD)
         total = int(SAMPLE_RATE * nframes)
         voice = (b"\x00\x00" * lead + pcm)[: total * 2]
-        audio_parts.append(voice + b"\x00\x00" * (total - len(voice) // 2))
+        part = voice + b"\x00\x00" * (total - len(voice) // 2)
+        for st in sc.get("stickers", []):  # 스티커가 튀어나올 때 '뽁' 소리
+            if st.get("sound", True):
+                part = stk.mix_in(part, stk.pop_sound(SAMPLE_RATE), int(SAMPLE_RATE * st.get("at", 0.3)))
+        audio_parts.append(part)
         if sc["narration"]:
             srt.append(f"{len(srt) + 1}\n{srt_time(t + LEAD)} --> {srt_time(t + dur)}\n{sc['narration']}\n")
         t += int(round(dur * FPS)) / FPS
