@@ -204,12 +204,13 @@ def path_sunset():
 
 def hallway(time="morning"):
     """복도: 왼쪽 창문, 오른쪽 사물함. 카메라는 -Y에서 +Y(복도 안쪽)를 본다."""
-    box((0, 4, -0.05), (5, 16, 0.1), mat("floor", srgb("#CFC3B0"), 0.4, 0.4), 0, name="floor")
+    box((0, 4, -0.05), (5, 16, 0.1), mat("floor", srgb("#C49A6C"), 0.45, 0.35), 0, name="floor")
+    box((0, 4, 3.6), (5, 16, 0.1), mat("ceiling", srgb("#F1ECE2"), 0.9), 0, name="ceiling")
     box((-2.0, 4, 2.0), (0.2, 16, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="leftwall")
     box((2.0, 4, 2.0), (0.2, 16, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="rightwall")
     box((0, 12, 2.0), (5, 0.2, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="endwall")
     box((-1.88, 4, 0.45), (0.06, 16, 0.9), mat("wainscot", srgb("#A9C3B0"), 0.8), 0, name="wainscot")
-    color = (1.0, 0.95, 0.85) if time == "morning" else (1.0, 0.8, 0.6)
+    color = (1.0, 0.85, 0.65)  # 모든 장소를 1편 교실의 따뜻한 오후 빛으로 통일
     for wy in (0.5, 3.0, 5.5, 8.0, 10.5):
         bpy_ = __import__("bpy")
         box((-1.89, wy, 1.9), (0.08, 1.7, 1.4), mat("frame", srgb("#EDEAE4"), 0.5), 0.01, name="hw_frame")
@@ -218,9 +219,9 @@ def hallway(time="morning"):
     for ly in [i * 0.55 for i in range(-2, 20)]:
         box((1.75, ly, 0.9), (0.4, 0.52, 1.8), lock, 0.01, name="locker")
         box((1.54, ly + 0.15, 1.0), (0.02, 0.04, 0.12), METAL(), 0.004, name="handle")
-    kit.world((0.8, 0.8, 0.8), 0.6)
-    kit.sun((60, 0, -70), 3.5, color, 4)
-    kit.area((0, -3, 3.5), (0, 2, 1), 400, 4, (1, 0.96, 0.9))
+    kit.world((0.75, 0.72, 0.68), 0.55)
+    kit.sun((55, 0, -110), 4.0, color, 4)
+    kit.area((0, -3, 3.3), (0, 2, 1), 420, 4, (1, 0.95, 0.9))
 
 
 def library():
@@ -229,17 +230,20 @@ def library():
     for bx in (-2.3, 0, 2.3):
         bookshelf(bx, 2.3, 2.2, 2.4)
     bookshelf(-0.6, 0.55, 2.2, 2.0)  # 주인공들이 책을 꺼내는 책장
-    window(3.6, 2.45, 2.0, 1.0, 1.6, (1.0, 0.9, 0.75), 5)
-    kit.world((0.7, 0.62, 0.52), 0.5)
-    kit.sun((50, 0, 150), 3.0, (1.0, 0.85, 0.65), 4)
-    kit.area((0, -3, 3.5), (0, 0, 1), 380, 4, (1, 0.93, 0.85))
+    box((0, 2.48, 0.5), (12, 0.06, 1.0), mat("wainscot", srgb("#A9C3B0"), 0.8), 0, name="wainscot")
+    window(3.6, 2.45, 2.0, 1.0, 1.6, (1.0, 0.85, 0.65), 5)
+    kit.world((0.75, 0.72, 0.68), 0.55)
+    kit.sun((55, 0, 160), 4.0, (1.0, 0.85, 0.65), 4)
+    kit.area((0, -3.5, 3.5), (0, 0, 1), 450, 5, (1, 0.95, 0.9))
 
 
 def busstop():
-    box((0, 0, -0.05), (20, 20, 0.1), mat("sidewalk", srgb("#B8B2AA"), 0.8), 0, name="ground")
+    box((0, 0, -0.05), (20, 20, 0.1), mat("sidewalk", srgb("#CDB79C"), 0.8), 0, name="ground")
     box((0, -3.0, -0.04), (20, 3.0, 0.1), mat("road", srgb("#4A4A50"), 0.8), 0, name="road")
-    box((0, 1.0, 2.4), (3.2, 1.4, 0.08), mat("roof", srgb("#3E5A7A"), 0.4, 0.3), 0.02, name="roof")
-    box((0, 1.65, 1.2), (3.2, 0.05, 2.3), mat("glasspanel", (0.8, 0.9, 1.0), 0.1), 0, name="panel")
+    box((0, 1.0, 2.4), (3.2, 1.4, 0.08), mat("roof", srgb("#7A5A40"), 0.5, 0.2), 0.02, name="roof")
+    box((0, 1.65, 1.2), (3.2, 0.05, 2.3), mat("panel", srgb("#E9E1D3"), 0.8), 0, name="panel")
+    box((0, 1.62, 1.6), (2.2, 0.02, 1.0), mat("poster", srgb("#E8A87C"), 0.7), 0.01, name="poster")
+    box((0, 4.2, 1.5), (20, 0.3, 3.0), mat("brick", srgb("#C98E6A"), 0.85), 0, name="backwall")
     for sx in (-1.55, 1.55):
         box((sx, 1.0, 1.2), (0.07, 0.07, 2.4), METAL(), 0.005, name="post")
     box((0, 1.3, 0.45), (2.4, 0.4, 0.06), WOOD(), 0.01, name="bench")
@@ -247,9 +251,9 @@ def busstop():
     box((2.3, 0.2, 2.5), (0.5, 0.05, 0.5), mat("sign", srgb("#2E7A4E"), 0.5), 0.02, name="sign")
     for tx in (-4, 4.5):
         tree(tx, 3.5, 1.1)
-    kit.world((0.95, 0.7, 0.55), 0.8)
-    kit.sun((75, 0, 200), 3.0, (1.0, 0.7, 0.5), 3)
-    kit.area((0, -4, 3), (0, 0, 1), 260, 4, (1.0, 0.8, 0.65))
+    kit.world((0.75, 0.72, 0.68), 0.55)
+    kit.sun((55, 0, 160), 4.0, (1.0, 0.85, 0.65), 4)
+    kit.area((0, -3.5, 3.5), (0, 0, 1), 450, 5, (1, 0.95, 0.9))
 
 
 def schoolyard():

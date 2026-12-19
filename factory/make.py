@@ -371,7 +371,7 @@ def build(ep_dir, regen=False):
         if sc["narration"] and use_api and (regen or not wav_p.exists()):
             print(f"  · 장면 {i} 음성 생성")
             gen_tts(sc["narration"], wav_p)
-        if sc["narration"] and use_api:
+        if sc["narration"] and wav_p.exists():  # Gemini로 만들었거나, 사람이 넣어 준 음성(split_voice.py)
             dur = max(sc["min_duration"], wav_seconds(wav_p) + 0.5)
         else:  # 키 없음: 읽는 시간을 글자 수로 어림하고 무음으로 채움
             dur = max(sc["min_duration"], len(sc["narration"]) * 0.13 + 0.6)
