@@ -246,6 +246,28 @@ def card_image(ep):
     return img
 
 
+def camera_move(i, frames, dur, move=None):
+    """장면마다 다른 카메라 움직임(줌인/오른쪽 이동/줌아웃/왼쪽 이동)을 부드럽게(가속·감속) 준다.
+    움직임 속도는 장면 길이와 상관없이 비슷하게 유지해서, 긴 장면도 멈춰 보이지 않게 한다."""
+    move = move or ["in", "right", "out", "left", "in_up"][(i - 1) % 5]
+    e = f"(1-cos(PI*on/{frames}))/2"                     # 0→1 부드럽게
+    amt = min(0.22, 0.035 * dur + 0.04)                  # 줌 양 (초당 약 3.5%)
+    base = 1.12                                           # 좌우 이동용 여유
+    cx, cy = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    if move == "in":
+        z, x, y = f"1+{amt}*{e}", cx, cy
+    elif move == "out":
+        z, x, y = f"1+{amt}-{amt}*{e}", cx, cy
+    elif move == "in_up":
+        z, x, y = f"1+{amt}*{e}", cx, f"(ih-ih/zoom)*(0.6-0.25*{e})"
+    else:
+        span = f"(iw-iw/zoom)"
+        z = f"{base}+0.03*{e}"
+        x = f"{span}*(0.15+0.7*{e})" if move == "right" else f"{span}*(0.85-0.7*{e})"
+        y = cy
+    return f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={W}x{H}:fps={FPS}"
+
+
 def add_bloom(img_p, out_p, strength=0.8):
     """밝은 불빛(네온, 가로등)이 주변으로 은은하게 번지게 한다."""
     from PIL import ImageChops
@@ -419,7 +441,7 @@ def build(ep_dir, regen=False):
 
         # 4) 장면 클립: 천천히 줌인(켄 번스) + 자막 + 음성
         frames = int(dur * FPS)
-        zoom = f"zoompan=z='1+0.07*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS}"
+        zoom = camera_move(i, frames, dur, sc.get("move"))
         run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-i", str(ov_p), "-i", str(wav_p),
              "-filter_complex",
              f"[0:v]scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},{zoom}[bg];"
