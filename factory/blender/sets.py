@@ -36,13 +36,43 @@ def paper(x, y, z=0.67, rot=0.0):
     return p
 
 
-def book(x, y, z, color="#8C2F2F", rot=0.0, open_=False):
+def book(x, y, z, color="#8C2F2F", rot=0.0, open_=False, tilt=(0, 0)):
     c = mat("book_" + color, srgb(color), 0.6)
+    r = (math.radians(tilt[0]), math.radians(tilt[1]), math.radians(rot))
     if open_:
-        box((x, y, z), (0.36, 0.26, 0.02), PAPER(), 0.005, name="pages", rot=(0, 0, rot))
+        box((x, y, z), (0.36, 0.26, 0.02), PAPER(), 0.005, name="pages", rot=r)
     else:
-        box((x, y, z), (0.26, 0.34, 0.07), c, 0.01, name="book", rot=(0, 0, rot))
-        box((x + 0.005, y, z), (0.25, 0.33, 0.06), PAPER(), 0, name="book_pages", rot=(0, 0, rot))
+        box((x, y, z), (0.26, 0.34, 0.07), c, 0.01, name="book", rot=r)
+        box((x + 0.005, y, z), (0.25, 0.33, 0.06), PAPER(), 0, name="book_pages", rot=r)
+
+
+def thread(points, gap=None, glow=1.2):
+    """붉은 실: 점들을 잇는 가는 빛나는 실. gap=(i) 이면 i번째 구간을 비워 끊어진 실."""
+    m = mat("redthread", srgb("#E0262E"), 0.4, emit=(0.95, 0.08, 0.1), emit_strength=glow)
+    for i in range(len(points) - 1):
+        if gap is not None and i == gap:
+            continue
+        kit.capsule(tuple(points[i]), tuple(points[i + 1]), 0.016, m)
+
+
+def bracelet(x, y, z, rot=0.0):
+    bpy_ = __import__("bpy")
+    bpy_.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.012, location=(x, y, z),
+                                      rotation=(math.radians(70), 0, math.radians(rot)))
+    o = bpy_.context.object
+    for p_ in o.data.polygons:
+        p_.use_smooth = True
+    kit.assign(o, mat("redthread", srgb("#E0262E"), 0.4, emit=(0.95, 0.08, 0.1), emit_strength=3))
+    sphere((x, y - 0.01, z - 0.07), (0.022, 0.022, 0.022), mat("bead", srgb("#F2E6C8"), 0.3), name="bead")
+
+
+def earbud(x, y, z):
+    sphere((x, y, z), (0.05, 0.05, 0.05), mat("earbud", srgb("#F4F4F2"), 0.25), name="earbud")
+
+
+def tree(x, y, s=1.0):
+    kit.capsule((x, y, 0), (x, y, 1.6 * s), 0.12 * s, mat("trunk", srgb("#6B4A32"), 0.8))
+    sphere((x, y, 2.1 * s), (0.9 * s, 0.9 * s, 0.8 * s), mat("leaf", srgb("#6E9A58"), 0.8), name="leaf")
 
 
 def cup(x, y, z):
@@ -172,13 +202,81 @@ def path_sunset():
     kit.area((0, -4, 3), (0, 0, 1), 200, 4, (1.0, 0.75, 0.6))
 
 
-SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset}
+def hallway(time="morning"):
+    """복도: 왼쪽 창문, 오른쪽 사물함. 카메라는 -Y에서 +Y(복도 안쪽)를 본다."""
+    box((0, 4, -0.05), (5, 16, 0.1), mat("floor", srgb("#CFC3B0"), 0.4, 0.4), 0, name="floor")
+    box((-2.0, 4, 2.0), (0.2, 16, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="leftwall")
+    box((2.0, 4, 2.0), (0.2, 16, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="rightwall")
+    box((0, 12, 2.0), (5, 0.2, 4.2), mat("wall", srgb("#E9E1D3"), 0.9), 0, name="endwall")
+    box((-1.88, 4, 0.45), (0.06, 16, 0.9), mat("wainscot", srgb("#A9C3B0"), 0.8), 0, name="wainscot")
+    color = (1.0, 0.95, 0.85) if time == "morning" else (1.0, 0.8, 0.6)
+    for wy in (0.5, 3.0, 5.5, 8.0, 10.5):
+        bpy_ = __import__("bpy")
+        box((-1.89, wy, 1.9), (0.08, 1.7, 1.4), mat("frame", srgb("#EDEAE4"), 0.5), 0.01, name="hw_frame")
+        box((-1.84, wy, 1.9), (0.02, 1.55, 1.25), mat("glass", color, 0.3, emit=color, emit_strength=6), 0, name="hw_glass")
+    lock = mat("locker", srgb("#7C9CB8"), 0.5, 0.3)
+    for ly in [i * 0.55 for i in range(-2, 20)]:
+        box((1.75, ly, 0.9), (0.4, 0.52, 1.8), lock, 0.01, name="locker")
+        box((1.54, ly + 0.15, 1.0), (0.02, 0.04, 0.12), METAL(), 0.004, name="handle")
+    kit.world((0.8, 0.8, 0.8), 0.6)
+    kit.sun((60, 0, -70), 3.5, color, 4)
+    kit.area((0, -3, 3.5), (0, 2, 1), 400, 4, (1, 0.96, 0.9))
+
+
+def library():
+    box((0, 0, -0.05), (12, 12, 0.1), mat("floor", srgb("#8C6A4E"), 0.6), 0, name="floor")
+    box((0, 2.6, 2.0), (12, 0.2, 4.2), mat("wall", srgb("#E4D9C6"), 0.9), 0, name="backwall")
+    for bx in (-2.3, 0, 2.3):
+        bookshelf(bx, 2.3, 2.2, 2.4)
+    bookshelf(-0.6, 0.55, 2.2, 2.0)  # 주인공들이 책을 꺼내는 책장
+    window(3.6, 2.45, 2.0, 1.0, 1.6, (1.0, 0.9, 0.75), 5)
+    kit.world((0.7, 0.62, 0.52), 0.5)
+    kit.sun((50, 0, 150), 3.0, (1.0, 0.85, 0.65), 4)
+    kit.area((0, -3, 3.5), (0, 0, 1), 380, 4, (1, 0.93, 0.85))
+
+
+def busstop():
+    box((0, 0, -0.05), (20, 20, 0.1), mat("sidewalk", srgb("#B8B2AA"), 0.8), 0, name="ground")
+    box((0, -3.0, -0.04), (20, 3.0, 0.1), mat("road", srgb("#4A4A50"), 0.8), 0, name="road")
+    box((0, 1.0, 2.4), (3.2, 1.4, 0.08), mat("roof", srgb("#3E5A7A"), 0.4, 0.3), 0.02, name="roof")
+    box((0, 1.65, 1.2), (3.2, 0.05, 2.3), mat("glasspanel", (0.8, 0.9, 1.0), 0.1), 0, name="panel")
+    for sx in (-1.55, 1.55):
+        box((sx, 1.0, 1.2), (0.07, 0.07, 2.4), METAL(), 0.005, name="post")
+    box((0, 1.3, 0.45), (2.4, 0.4, 0.06), WOOD(), 0.01, name="bench")
+    box((2.3, 0.2, 1.3), (0.06, 0.06, 2.6), METAL(), 0.005, name="signpole")
+    box((2.3, 0.2, 2.5), (0.5, 0.05, 0.5), mat("sign", srgb("#2E7A4E"), 0.5), 0.02, name="sign")
+    for tx in (-4, 4.5):
+        tree(tx, 3.5, 1.1)
+    kit.world((0.95, 0.7, 0.55), 0.8)
+    kit.sun((75, 0, 200), 3.0, (1.0, 0.7, 0.5), 3)
+    kit.area((0, -4, 3), (0, 0, 1), 260, 4, (1.0, 0.8, 0.65))
+
+
+def schoolyard():
+    box((0, 0, -0.05), (30, 30, 0.1), mat("dirt", srgb("#C9A882"), 0.9), 0, name="ground")
+    box((0, 9, 3.0), (20, 3, 6), mat("building", srgb("#D9CBB6"), 0.8), 0.05, name="school")
+    for wx in range(-4, 5):
+        for wz in (2.0, 4.0):
+            box((wx * 2.0, 7.45, wz), (1.0, 0.05, 0.9), mat("bwin", (0.55, 0.65, 0.8), 0.2), 0, name="bwin")
+    for tx in (-5, -2.5, 3, 5.5):
+        tree(tx, 5, 1.2)
+    kit.world((0.95, 0.66, 0.5), 0.8)
+    kit.sun((78, 0, 170), 3.2, (1.0, 0.62, 0.42), 3)
+    kit.area((0, -4, 3), (0, 0, 1), 220, 4, (1.0, 0.78, 0.6))
+
+
+SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
+        "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard}
 
 PROPS = {
     "desk": lambda p: desk(*p["pos"][:2]),
     "chair": lambda p: chair(*p["pos"][:2]),
     "paper": lambda p: paper(*p["pos"]),
-    "book": lambda p: book(*p["pos"], color=p.get("color", "#8C2F2F"), open_=p.get("open", False)),
+    "book": lambda p: book(*p["pos"], color=p.get("color", "#8C2F2F"), rot=p.get("rot", 0), open_=p.get("open", False), tilt=p.get("tilt", (0, 0))),
+    "thread": lambda p: thread(p["points"], p.get("gap")),
+    "bracelet": lambda p: bracelet(*p["pos"], rot=p.get("rot", 0)),
+    "earbud": lambda p: earbud(*p["pos"]),
+    "tree": lambda p: tree(*p["pos"][:2], p.get("scale", 1.0)),
     "cup": lambda p: cup(*p["pos"]),
     "candle": lambda p: candle(*p["pos"]),
     "blanket": lambda p: blanket(*p.get("pos", (0, -0.1, 0.7))),
