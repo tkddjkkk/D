@@ -599,7 +599,16 @@ SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom
         "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
         "downtown": downtown, "shop": shop_interior}
 
+def headlights(x, y, z=0.55, power=900):
+    """다가오는 차의 전조등 두 개 + 눈부신 빛 (인물 쪽을 향함)."""
+    for dx in (-0.45, 0.45):
+        sphere((x, y + dx, z), (0.06, 0.13, 0.09), mat("headlamp", (1, 1, 0.95), 0.2, emit=(1, 0.97, 0.88), emit_strength=40),
+               name="headlamp")
+    kit.area((x + 0.3, y, z + 0.3), (0, 0, 1.0), power, 1.2, (1, 0.96, 0.88))
+
+
 PROPS = {
+    "headlights": lambda p: headlights(*p["pos"][:2], power=p.get("power", 900)),
     "desk": lambda p: desk(*p["pos"][:2]),
     "chair": lambda p: chair(*p["pos"][:2]),
     "paper": lambda p: paper(*p["pos"]),
