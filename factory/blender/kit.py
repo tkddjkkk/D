@@ -136,9 +136,10 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
     root = empty(kind, loc, rot_z)
     skin = mat("skin", srgb(SKIN), 0.55, 0.25, sss=0.08)
     styles = {
-        "yunjae": dict(top=srgb("#EFE6D2"), pants=srgb("#3B3A40"), hair=srgb("#3A2A22"), shoe=srgb("#F2F0EA")),
-        "seoa": dict(top=srgb("#2C3550"), pants=srgb("#2C3550"), hair=srgb("#15110F"), shoe=srgb("#3A2A22")),
-        "extra": dict(top=srgb("#7C7F86"), pants=srgb("#3B3A40"), hair=srgb("#2A201B"), shoe=srgb("#E8E6E0")),
+        # 교복: 남색 블레이저 + 흰 셔츠 + 넥타이. 윤재는 회색 바지, 서아는 회색 치마 + 남색 무릎 양말
+        "yunjae": dict(top=srgb("#283149"), pants=srgb("#5E6168"), hair=srgb("#3A2A22"), shoe=srgb("#2A2422")),
+        "seoa": dict(top=srgb("#283149"), pants=srgb("#283149"), hair=srgb("#15110F"), shoe=srgb("#2A2422")),
+        "extra": dict(top=srgb("#283149"), pants=srgb("#5E6168"), hair=srgb("#2A201B"), shoe=srgb("#2A2422")),
         "franklin": dict(top=srgb("#5A3B2A"), pants=srgb("#3A2A20"), hair=srgb("#D8D4CC"), shoe=srgb("#1E1A18")),
         "rival": dict(top=srgb("#23324A"), pants=srgb("#2A2A30"), hair=srgb("#4A3A30"), shoe=srgb("#1E1A18")),
     }[kind]
@@ -165,13 +166,28 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         for s in (-1, 1):
             capsule((0.11 * s, 0, hip_z), (0.11 * s, -stride * s, 0.14), 0.085, pants, root, f"leg{s}")
             sphere((0.11 * s, -stride * s - 0.04, 0.07), (0.09, 0.13, 0.07), shoe, root, f"shoe{s}")
+    if kind == "seoa":
+        skirt = mat("skirt", srgb("#6B6E78"), 0.8)
+        if sitting:
+            sphere((0, -0.14, hip_z + 0.04), (0.27, 0.26, 0.07), skirt, root, "skirt")
+        else:
+            bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.3, radius2=0.22, depth=0.24, location=(0, 0, hip_z + 0.02))
+            c = bpy.context.object
+            for p_ in c.data.polygons:
+                p_.use_smooth = True
+            assign(c, skirt)
+            c.parent = root
     # 몸통 (둥근 사다리꼴)
     body_z = hip_z + 0.22
     torso = sphere((0, 0, body_z), (0.24, 0.17, 0.27), top, root, "torso")
     if kind in ("franklin", "rival"):  # 코트 자락
         sphere((0, 0.01, hip_z + 0.02), (0.29, 0.21, 0.2), top, root, "coat")
-    if kind == "seoa":  # 셔츠 깃
-        box((0, -0.17, body_z + 0.22), (0.12, 0.03, 0.1), mat("shirt", srgb("#F4F2EC"), 0.6), 0.01, root, "collar")
+    uniform = kind in ("yunjae", "seoa", "extra")
+    if uniform:  # 블레이저 앞의 흰 셔츠(V) + 넥타이
+        shirt = mat("shirt", srgb("#F4F2EC"), 0.6)
+        v = sphere((0, -0.15, body_z + 0.12), (0.085, 0.03, 0.13), shirt, root, "shirt_v")
+        tie = box((0, -0.178, body_z + 0.08), (0.04, 0.012, 0.2), mat("tie", srgb("#8E2A2A"), 0.5), 0.008, root, "tie")
+        box((0, -0.178, body_z + 0.19), (0.05, 0.014, 0.04), mat("tie", srgb("#8E2A2A"), 0.5), 0.008, root, "knot")
     # 팔
     sh_z = body_z + 0.13
     for s in (-1, 1):

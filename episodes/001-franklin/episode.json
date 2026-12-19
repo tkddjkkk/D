@@ -3,7 +3,7 @@
   "series_label": "오늘의 심리 #1",
   "title_top": "도와줬을 뿐인데,\n왜 자꾸 신경 쓰일까",
   "style_prompt": "3D stylized mini figure diorama, round smooth heads, small glossy black dot eyes, simple short limbs, matte clay-like texture, soft cinematic lighting, shallow depth of field, gentle film grain, vertical 9:16 composition, keep the top 25% and the lower-middle area free of important details for captions, no text, no letters",
-  "character_prompt": "Main character Yunjae: shy Korean high school boy, shaggy dark brown bangs covering his eyes, oversized cream knit sweater over a white shirt, slightly hunched posture. Girl classmate Seoa: shoulder-length black hair, navy school blazer, bright eyes.",
+  "character_prompt": "All students wear the same school uniform: navy blazer, white shirt, red tie. Yunjae: shy boy, shaggy dark brown bangs covering his eyes, gray trousers. Seoa: bob haircut, gray skirt, navy knee socks.",
   "scenes": [
     {
       "narration": "수학 시간. 윤재는 30분째, 같은 문제를 보고 있었습니다.",
