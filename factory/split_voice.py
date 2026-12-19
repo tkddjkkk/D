@@ -17,10 +17,17 @@ from pathlib import Path
 def silences(path, db=-40, d=0.25):
     out = subprocess.run(["ffmpeg", "-i", str(path), "-af", f"silencedetect=noise={db}dB:d={d}", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
-    st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", out)]
-    en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", out)]
     dur = float(re.search(r"Duration: (\d+):(\d+):([\d.]+)", out).expand(r"\1 \2 \3").split()[2])
-    return list(zip(st, en)), dur
+    pairs, start = [], None
+    for kind, v in re.findall(r"silence_(start|end): ([\d.]+)", out):  # 순서대로 짝짓기
+        if kind == "start":
+            start = float(v)
+        elif start is not None:
+            pairs.append((start, float(v)))
+            start = None
+    if start is not None:
+        pairs.append((start, dur))
+    return pairs, dur
 
 
 def auto_cuts(sil, texts, total):
