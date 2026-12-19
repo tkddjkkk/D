@@ -82,7 +82,31 @@ def gen_image(prompt, out, ref=None):
     raise RuntimeError(f"이미지가 오지 않았어요: {json.dumps(resp)[:300]}")
 
 
+TTS_PROVIDER = os.environ.get("TTS_PROVIDER", "elevenlabs" if os.environ.get("ELEVEN_VOICE_ID") else "gemini")
+ELEVEN_VOICE_ID = os.environ.get("ELEVEN_VOICE_ID", "")
+ELEVEN_MODEL = os.environ.get("ELEVEN_MODEL", "eleven_multilingual_v2")
+
+
+def gen_tts_eleven(text, raw):
+    """일레븐랩스 TTS → 24kHz PCM wav. 키는 프록시가 xi-api-key 헤더로 넣어준다."""
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVEN_VOICE_ID}?output_format=pcm_24000"
+    body = {"text": text, "model_id": ELEVEN_MODEL,
+            "voice_settings": {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15}}
+    req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "xi-api-key": "x"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        write_wav(raw, r.read())
+
+
 def gen_tts(text, out):
+    if TTS_PROVIDER == "elevenlabs":
+        raw = out.with_suffix(".raw.wav")
+        gen_tts_eleven(text, raw)
+        trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
+                        f"{trim},areverse,{trim},areverse", "-ar", str(SAMPLE_RATE), "-ac", "1", str(out)], check=True)
+        raw.unlink()
+        return
     resp = gemini(TTS_MODEL, {
         "contents": [{"parts": [{"text": TTS_STYLE + text}]}],
         "generationConfig": {
