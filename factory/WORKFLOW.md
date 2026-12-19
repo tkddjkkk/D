@@ -50,6 +50,6 @@
 
 | 편 | 게시일 | 링크 | media id |
 |---|---|---|---|
-| 1 벤저민 프랭클린 효과 | 2026-12-19 | https://www.instagram.com/reel/DhIij9lv2Y-/ | 18358399363284455 |
+| 1 벤저민 프랭클린 효과 | 2026-12-19 | https://www.instagram.com/reel/DhIk7QYh6xh/ (음악 넣어 직접 재게시) | 18016538006771456 |
 
 영상 URL은 공개 저장소의 raw.githubusercontent.com 커밋 고정 주소를 쓴다 (`/tkddjkkk/D/<커밋>/episodes/<편>/<id>.mp4`).
