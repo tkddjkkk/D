@@ -31,6 +31,7 @@ def mat(name, color, rough=0.6, spec=0.3, emit=None, emit_strength=0.0, sss=0.0)
     if key in _mats:
         return _mats[key]
     m = bpy.data.materials.new(name)
+    m.diffuse_color = (*color, 1)  # 단순(Workbench) 렌더용 색
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*color, 1)
@@ -225,7 +226,7 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
             sphere((0.11 * s, eye_y, eye_z), (0.048, 0.02, 0.06), eye, neck, f"eye{s}")
             sphere((0.11 * s + 0.014, eye_y - 0.016, eye_z + 0.022), (0.014, 0.006, 0.014), white, neck, f"glint{s}")
             brow = sphere((0.11 * s, eye_y + 0.01, eye_z + 0.095), (0.055, 0.012, 0.011), mat("brow", srgb("#2A1C16"), 0.6), neck, f"brow{s}")
-            brow.rotation_euler = (0, math.radians(-8 * s), 0)
+            brow.rotation_euler = (0, math.radians(6 * s), 0)  # 부드러운 눈썹
         else:
             sphere((0.105 * s, eye_y, eye_z), (0.042, 0.02, 0.052), eye, neck, f"eye{s}")
             sphere((0.105 * s + 0.012, eye_y - 0.014, eye_z + 0.018), (0.011, 0.006, 0.011), white, neck, f"glint{s}")
@@ -309,6 +310,7 @@ def world(color=(0.6, 0.65, 0.75), strength=0.6):
     bg = w.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (*color, 1)
     bg.inputs["Strength"].default_value = strength
+    w.color = color  # 단순(Workbench) 렌더의 배경색
     bpy.context.scene.world = w
 
 
@@ -358,8 +360,27 @@ def camera(loc, target, lens=45, dof_target=None, fstop=2.2):
     return c
 
 
+def flat_style(sc=None):
+    """디테일을 줄인 단순한 그림체: Workbench 렌더(평평한 색 + 부드러운 그림자). 아주 빠르다."""
+    sc = sc or bpy.context.scene
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sh = sc.display.shading
+    sh.light = "STUDIO"
+    sh.color_type = "MATERIAL"
+    sh.show_shadows = True
+    sh.shadow_intensity = 0.35
+    sh.show_cavity = False
+    sh.show_specular_highlight = False
+    sc.display.render_aa = "8"
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = 0.25
+
+
 def render(path, samples=None, res_pct=100):
     sc = bpy.context.scene
+    if __import__("os").environ.get("FLAT_STYLE"):
+        flat_style(sc)
     if samples:
         sc.cycles.samples = samples
     sc.render.resolution_percentage = res_pct

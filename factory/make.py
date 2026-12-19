@@ -399,7 +399,7 @@ def build(ep_dir, regen=False):
 
         # 1) 그림: 3D 장면 설명이 있으면 Blender로 렌더링
         s3d = sc.get("scene3d")
-        if s3d and not sc.get("card") and (regen or not img_p.exists()):
+        if s3d and not sc.get("card") and not sc.get("animate") and (regen or not img_p.exists()):
             print(f"  · 장면 {i} 3D 렌더링")
             subprocess.run([str(BLENDER_PY), str(ROOT / "blender/render_scenes.py"), str(ep_dir), "--only", str(i)],
                            check=True, stdout=subprocess.DEVNULL)
@@ -452,6 +452,8 @@ def build(ep_dir, regen=False):
         if sc.get("animate"):  # 부위별 캐릭터 애니메이션(Blender) + 배경 그림 합성
             print(f"  · 장면 {i} 캐릭터 애니메이션 렌더링")
             spec = dict(sc["animate"], dur=dur, seed=i)
+            if s3d:
+                spec["scene3d"] = s3d
             spec_p, fdir = work / f"s{i:02}_anim.json", work / f"s{i:02}_frames"
             spec_p.write_text(json.dumps(spec, ensure_ascii=False))
             old = (fdir / "spec.json").read_text() if (fdir / "spec.json").exists() else ""
@@ -461,10 +463,15 @@ def build(ep_dir, regen=False):
                                check=True, stdout=subprocess.DEVNULL)
                 (fdir / "spec.json").write_text(spec_p.read_text())
             fps_a = spec.get("fps", 12)
-            run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-framerate", str(fps_a), "-i", str(fdir / "f%04d.png"),
-                 "-filter_complex", f"[0:v]scale={W}:{H}[b];[1:v]scale={W}:{H}:flags=lanczos[c];"
-                 f"[b][c]overlay=0:0:eof_action=repeat,fps={FPS},format=yuv420p[v]",
-                 "-map", "[v]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", "18", str(work / f"s{i:02}_anim.mp4")])
+            if s3d:  # 배경까지 같이 렌더된 프레임
+                run(["ffmpeg", "-y", "-framerate", str(fps_a), "-i", str(fdir / "f%04d.png"),
+                     "-vf", f"scale={W}:{H}:flags=lanczos,tpad=stop_mode=clone:stop_duration=5,fps={FPS},format=yuv420p",
+                     "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", "18", str(work / f"s{i:02}_anim.mp4")])
+            else:
+                run(["ffmpeg", "-y", "-loop", "1", "-i", str(img_p), "-framerate", str(fps_a), "-i", str(fdir / "f%04d.png"),
+                     "-filter_complex", f"[0:v]scale={W}:{H}[b];[1:v]scale={W}:{H}:flags=lanczos[c];"
+                     f"[b][c]overlay=0:0:eof_action=repeat,fps={FPS},format=yuv420p[v]",
+                     "-map", "[v]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", "18", str(work / f"s{i:02}_anim.mp4")])
         if sc.get("cast"):  # 종이인형 애니메이션: 배경(3D 렌더) 위에 캐릭터 스프라이트를 단순하게 움직임
             print(f"  · 장면 {i} 애니메이션 합성")
             anim.render_scene(img_p, sc["cast"], dur, work / "sprites", work / f"s{i:02}_anim.mp4", seed=i,

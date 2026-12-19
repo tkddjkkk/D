@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 
 import kit  # noqa: E402
+import sets  # noqa: E402
 
 H_M = 1920 / 480.0  # 화면 높이(m): 1m = 480px
 CAM_Z = (1450 - 960) / 480.0  # 발바닥(0m)이 1450px(보도 위)에 오도록
@@ -61,7 +62,7 @@ class K:
 
 
 def animate_actor(k, a, dur, rnd):
-    root = kit.character(a["kind"], (a.get("x", 0), 0, 0), math.radians(a.get("rot", 0)), rig=True,
+    root = kit.character(a["kind"], (a.get("x", 0), a.get("y", 0), 0), math.radians(a.get("rot", 0)), rig=True,
                          **{key: a[key] for key in ("pose", "head_turn", "head_tilt", "look_down", "blush", "expression",
                                                     "bangs_lift") if key in a})
     bs = a.get("scale", 1.0)
@@ -201,15 +202,26 @@ def main():
     sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
     sc.render.resolution_percentage = int(spec.get("res", 0.5) * 100)
     sc.cycles.samples = spec.get("samples", 16)
-    kit.world((0.18, 0.18, 0.3), 0.7)
-    kit.area((-1.6, -4.4, 3.0), (0, 0, 1.0), 450, 3.0, (1.0, 0.88, 0.75))
-    kit.area((-2.4, 2.0, 2.2), (0, 0, 1.1), 260, 1.2, (1.0, 0.35, 0.65))
-    kit.area((2.4, 2.0, 2.2), (0, 0, 1.1), 240, 1.2, (0.35, 0.85, 1.0))
-    bpy.ops.object.camera_add(location=(0, -10, CAM_Z), rotation=(math.radians(90), 0, 0))
-    cam = bpy.context.object
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = H_M
-    sc.camera = cam
+    if spec.get("scene3d"):  # 배경 세트까지 같이 움직이는 한 장면으로 렌더 (그림자도 바닥에 생김)
+        sd = spec["scene3d"]
+        sets.SETS[sd["set"]](**sd.get("set_args", {}))
+        for p in sd.get("props", []):
+            sets.PROPS[p["type"]](p)
+        c = sd["camera"]
+        kit.camera(c["pos"], c["target"], c.get("lens", 40))
+        sc.render.film_transparent = False
+    else:
+        kit.world((0.18, 0.18, 0.3), 0.7)
+        kit.area((-1.6, -4.4, 3.0), (0, 0, 1.0), 450, 3.0, (1.0, 0.88, 0.75))
+        kit.area((-2.4, 2.0, 2.2), (0, 0, 1.1), 260, 1.2, (1.0, 0.35, 0.65))
+        kit.area((2.4, 2.0, 2.2), (0, 0, 1.1), 240, 1.2, (0.35, 0.85, 1.0))
+        bpy.ops.object.camera_add(location=(0, -10, CAM_Z), rotation=(math.radians(90), 0, 0))
+        cam = bpy.context.object
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = H_M
+        sc.camera = cam
+    if spec.get("flat"):
+        kit.flat_style(sc)
     k = K(fps)
     rnd = random.Random(spec.get("seed", 0))
     for a in spec["actors"]:
