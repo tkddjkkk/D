@@ -9,49 +9,532 @@
       "narration": "수학 시간. 윤재는 30분째, 같은 문제를 보고 있었습니다.",
       "subtitle": "30분째 같은 문제",
       "image_prompt": "Yunjae alone at his desk in a quiet Korean high school classroom after class, staring blankly at a math worksheet, eraser crumbs everywhere, warm afternoon light",
-      "min_duration": 4
+      "min_duration": 4,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "afternoon"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              0,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0,
+              -0.5
+            ]
+          },
+          {
+            "type": "paper",
+            "pos": [
+              0.05,
+              -0.55,
+              0.67
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -1.6,
+              1.3
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              1.6,
+              1.3
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 22
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.9,
+            -3.0,
+            1.6
+          ],
+          "target": [
+            0,
+            -0.2,
+            1.32
+          ],
+          "lens": 36,
+          "focus": [
+            0,
+            0,
+            1.2
+          ]
+        }
+      }
     },
     {
       "narration": "결국, 옆자리 서아에게 조심스럽게 말을 겁니다. 이것 좀, 알려줄 수 있어?",
       "subtitle": "\"이것 좀… 알려줄 수 있어?\"",
       "image_prompt": "Yunjae shyly turning toward the girl Seoa at the next desk, holding out his worksheet with both hands, eyes hidden behind his bangs",
-      "min_duration": 4.5
+      "min_duration": 4.5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "afternoon"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              -0.55,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              -0.55,
+              -0.5
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              0.75,
+              0.25
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0.75,
+              -0.4
+            ]
+          },
+          {
+            "type": "paper",
+            "pos": [
+              -0.45,
+              -0.55,
+              0.67
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              -0.55,
+              0,
+              0
+            ],
+            "rot": 35,
+            "pose": "sit+forward",
+            "look_down": 8
+          },
+          {
+            "kind": "seoa",
+            "pos": [
+              0.75,
+              0.1,
+              0
+            ],
+            "rot": -30,
+            "pose": "sit+desk",
+            "head_turn": -10
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.1,
+            -3.3,
+            1.6
+          ],
+          "target": [
+            0.1,
+            0,
+            1.3
+          ],
+          "lens": 38,
+          "focus": [
+            -0.4,
+            0,
+            1.2
+          ]
+        }
+      }
     },
     {
       "narration": "그냥, 정말 몰라서 물어본 거였어요.",
       "subtitle": "정말 몰라서 물어본 것뿐",
       "image_prompt": "Seoa leaning over Yunjae's desk explaining the math problem with a pencil, Yunjae nodding seriously, focused on the paper",
-      "min_duration": 3.5
+      "min_duration": 3.5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "afternoon"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              0,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0,
+              -0.5
+            ]
+          },
+          {
+            "type": "paper",
+            "pos": [
+              0.05,
+              -0.55,
+              0.67
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "look_down": 20
+          },
+          {
+            "kind": "seoa",
+            "pos": [
+              0.9,
+              -0.05,
+              0
+            ],
+            "rot": -55,
+            "pose": "stand+forward",
+            "look_down": 25,
+            "expression": "smile"
+          }
+        ],
+        "camera": {
+          "pos": [
+            -1.0,
+            -3.0,
+            1.7
+          ],
+          "target": [
+            0.35,
+            -0.2,
+            1.35
+          ],
+          "lens": 36,
+          "focus": [
+            0.3,
+            -0.1,
+            1.3
+          ]
+        }
+      }
     },
     {
       "narration": "그런데 그날 밤, 서아는 이상하게 윤재가 계속 생각났죠.",
       "subtitle": "그날 밤, 이상하게",
       "image_prompt": "Seoa lying on her bed at night in a cozy room, hugging a pillow and looking at the ceiling, a small thought bubble shape with a silhouette of a boy with shaggy hair",
-      "min_duration": 4.5
+      "min_duration": 4.5,
+      "scene3d": {
+        "set": "bedroom",
+        "props": [
+          {
+            "type": "blanket",
+            "pos": [
+              0,
+              -0.3,
+              0.78
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "seoa",
+            "pos": [
+              0,
+              -0.45,
+              0.8
+            ],
+            "pose": "lie",
+            "blush": true,
+            "head_turn": 15
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.7,
+            -2.0,
+            3.0
+          ],
+          "target": [
+            0,
+            0.85,
+            0.7
+          ],
+          "lens": 34,
+          "focus": [
+            0,
+            0.6,
+            0.9
+          ]
+        }
+      }
     },
     {
       "narration": "1700년대, 벤저민 프랭클린은 자신을 싫어하던 정치인에게 귀한 책 한 권을 빌려 달라고 부탁합니다.",
       "subtitle": "1700s, Benjamin Franklin",
       "image_prompt": "18th century colonial American study room with candlelight, a gentleman figure in a period coat handing a leather-bound rare book to another gentleman figure, warm sepia vintage film look",
-      "min_duration": 5.5
+      "min_duration": 5.5,
+      "scene3d": {
+        "set": "study",
+        "tone": "sepia",
+        "props": [
+          {
+            "type": "book",
+            "pos": [
+              0,
+              -0.42,
+              0.69
+            ],
+            "color": "#7A3B2A"
+          }
+        ],
+        "actors": [
+          {
+            "kind": "franklin",
+            "pos": [
+              -0.55,
+              -0.05,
+              0
+            ],
+            "rot": 30,
+            "pose": "stand+forward"
+          },
+          {
+            "kind": "rival",
+            "pos": [
+              0.55,
+              -0.05,
+              0
+            ],
+            "rot": -30,
+            "pose": "stand+down",
+            "look_down": 10
+          }
+        ],
+        "camera": {
+          "pos": [
+            0,
+            -3.5,
+            1.6
+          ],
+          "target": [
+            0,
+            -0.2,
+            1.42
+          ],
+          "lens": 36,
+          "focus": [
+            0,
+            0,
+            1.3
+          ]
+        }
+      }
     },
     {
       "narration": "그 뒤로, 그 정치인은 프랭클린의 평생 친구가 되었죠.",
       "subtitle": "적이 친구가 되다",
       "image_prompt": "the same two 18th century gentlemen figures shaking hands and smiling warmly in the candlelit study, the borrowed book on the table",
-      "min_duration": 4
+      "min_duration": 4,
+      "scene3d": {
+        "set": "study",
+        "tone": "sepia",
+        "props": [
+          {
+            "type": "book",
+            "pos": [
+              0.2,
+              -0.5,
+              0.69
+            ],
+            "color": "#7A3B2A"
+          }
+        ],
+        "actors": [
+          {
+            "kind": "franklin",
+            "pos": [
+              -0.47,
+              -0.05,
+              0
+            ],
+            "rot": 70,
+            "pose": "stand+shake",
+            "expression": "smile"
+          },
+          {
+            "kind": "rival",
+            "pos": [
+              0.47,
+              -0.05,
+              0
+            ],
+            "rot": -70,
+            "pose": "stand+shake",
+            "expression": "smile"
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.3,
+            -3.4,
+            1.55
+          ],
+          "target": [
+            0,
+            -0.1,
+            1.42
+          ],
+          "lens": 38,
+          "focus": [
+            0,
+            0,
+            1.3
+          ]
+        }
+      }
     },
     {
       "narration": "우리는 누군가를 도와주면, 내가 저 사람을 좋아하나 보다, 하고 느끼게 돼요. 이것을, 벤저민 프랭클린 효과라고 합니다.",
       "subtitle": "Benjamin Franklin Effect\n벤저민 프랭클린 효과",
       "image_prompt": "a dark green classroom chalkboard with chalk dust floating in a sunbeam, empty and atmospheric, a piece of chalk on the ledge",
-      "min_duration": 6.5
+      "min_duration": 6.5,
+      "scene3d": {
+        "set": "chalkboard",
+        "camera": {
+          "pos": [
+            0.4,
+            -2.4,
+            1.5
+          ],
+          "target": [
+            0,
+            0.18,
+            1.55
+          ],
+          "lens": 30
+        }
+      }
     },
     {
       "narration": "그러니까, 부탁하는 걸 너무 어려워하지 마세요. 그게 시작일 수도 있으니까요.",
       "subtitle": "부탁이 시작일 수도 있어",
       "image_prompt": "next morning in the classroom, a gust of wind from the open window lifts Yunjae's shaggy bangs revealing a surprisingly handsome face with clear eyes, Seoa at the next desk glancing at him and blushing",
-      "min_duration": 5
+      "min_duration": 5,
+      "scene3d": {
+        "set": "classroom",
+        "set_args": {
+          "time": "morning"
+        },
+        "props": [
+          {
+            "type": "chair",
+            "pos": [
+              0,
+              0.15
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              0,
+              -0.5
+            ]
+          },
+          {
+            "type": "chair",
+            "pos": [
+              1.15,
+              0.25
+            ]
+          },
+          {
+            "type": "desk",
+            "pos": [
+              1.15,
+              -0.4
+            ]
+          }
+        ],
+        "actors": [
+          {
+            "kind": "yunjae",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "pose": "sit+desk",
+            "bangs_lift": 1
+          },
+          {
+            "kind": "seoa",
+            "pos": [
+              1.15,
+              0.1,
+              0
+            ],
+            "rot": -40,
+            "pose": "sit+desk",
+            "blush": true,
+            "head_turn": -10
+          }
+        ],
+        "camera": {
+          "pos": [
+            0.35,
+            -3.1,
+            1.55
+          ],
+          "target": [
+            0.5,
+            0,
+            1.45
+          ],
+          "lens": 38,
+          "focus": [
+            0.2,
+            0,
+            1.3
+          ]
+        }
+      }
     }
   ],
   "card": {
@@ -64,7 +547,14 @@
   "upload": {
     "title": "도와줬을 뿐인데 왜 자꾸 신경 쓰일까? #벤저민프랭클린효과 #심리학",
     "caption": "도와준 애가 자꾸 신경 쓰였던 적 있다면, 이 용어를 알아두세요 📘\n\n부탁했다가 친해진 썰 있어? 👇",
-    "hashtags": ["#벤저민프랭클린효과", "#심리학", "#연애심리", "#짝사랑", "#오늘의심리", "#shorts"],
+    "hashtags": [
+      "#벤저민프랭클린효과",
+      "#심리학",
+      "#연애심리",
+      "#짝사랑",
+      "#오늘의심리",
+      "#shorts"
+    ],
     "source": "Jecker, J., & Landy, D. (1969). Liking a person as a function of doing him a favour. Human Relations, 22(4), 371–378. / Benjamin Franklin, Autobiography."
   }
 }

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 FONT_BOLD = str(ROOT / "assets/fonts/BlackHanSans-Regular.ttf")
 FONT_HAND = str(ROOT / "assets/fonts/NanumPenScript-Regular.ttf")
 W, H, FPS = 1080, 1920, 30
+BLENDER_PY = Path(os.environ.get("BLENDER_PY", "/home/user/.venv-blender/bin/python"))
 SAMPLE_RATE = 24000
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -152,7 +153,7 @@ def overlay(ep, subtitle):
     draw_centered(d, ep["series_label"], y + 10, font(FONT_HAND, 84), (255, 205, 60), 5, (60, 40, 0))
     if subtitle:
         n = subtitle.count("\n") + 1
-        draw_centered(d, subtitle, int(H * 0.62) - (n - 1) * 50, font(FONT_BOLD, 88), "white", 9)
+        draw_centered(d, subtitle, int(H * 0.70) - (n - 1) * 50, font(FONT_BOLD, 88), "white", 9)
     return img
 
 
@@ -235,9 +236,22 @@ def build(ep_dir, regen=False):
     for i, sc in enumerate(scenes, 1):
         img_p, wav_p, ov_p, clip_p = (work / f"s{i:02}{ext}" for ext in (".png", ".wav", "_ov.png", ".mp4"))
 
-        # 1) 그림
+        # 1) 그림: 3D 장면 설명이 있으면 Blender로 렌더링
+        s3d = sc.get("scene3d")
+        if s3d and not sc.get("card") and (regen or not img_p.exists()):
+            print(f"  · 장면 {i} 3D 렌더링")
+            subprocess.run([str(BLENDER_PY), str(ROOT / "blender/render_scenes.py"), str(ep_dir), "--only", str(i)],
+                           check=True, stdout=subprocess.DEVNULL)
+        if s3d and s3d.get("tone") == "sepia" and img_p.exists():
+            sep = work / f"s{i:02}_sepia.png"
+            g = Image.open(img_p).convert("L")
+            Image.merge("RGB", [g.point(lambda v: min(255, int(v * 1.08 + 12))), g.point(lambda v: int(v * 0.9 + 8)),
+                                g.point(lambda v: int(v * 0.7))]).save(sep)
+            img_p = sep
         if sc.get("card"):
             card_image(ep).save(img_p)
+        elif s3d:
+            pass
         elif regen or not img_p.exists() or (images_ok and img_p.stat().st_size < 1):
             if images_ok:
                 print(f"  · 장면 {i} 이미지 생성")
