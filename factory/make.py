@@ -204,12 +204,25 @@ def overlay(ep, subtitle):
     shade = Image.new("RGBA", (W, 560), (0, 0, 0, 255))
     shade.putalpha(grad.resize((W, 560)))
     img.alpha_composite(shade)
-    d = ImageDraw.Draw(img)
-    y = draw_centered(d, ep["title_top"], 150, font(FONT_BOLD, 96), "white", 8)
-    draw_centered(d, ep["series_label"], y + 10, font(FONT_HAND, 84), (255, 205, 60), 5, (60, 40, 0))
+    # 글자: 얇은 테두리 + 부드러운 그림자 (두꺼운 테두리는 ㅇ·ㅁ 속 빈 공간을 메워 글자가 뭉개짐)
+    texts = [(ep["title_top"], 150, FONT_BOLD, 96, "white", (20, 20, 20)),
+             (ep["series_label"], None, FONT_HAND, 84, (255, 205, 60), (60, 40, 0))]
     if subtitle:
         n = subtitle.count("\n") + 1
-        draw_centered(d, subtitle, int(H * 0.70) - (n - 1) * 50, font(FONT_BOLD, 88), "white", 9)
+        texts.append((subtitle, int(H * 0.70) - (n - 1) * 50, FONT_BOLD, 88, "white", (20, 20, 20)))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd, d = ImageDraw.Draw(shadow), ImageDraw.Draw(img)
+    y_after = 150
+    pos = []
+    for text, y, fp, size, fill, edge in texts:
+        y = y_after + 10 if y is None else y
+        pos.append(y)
+        y_end = draw_centered(sd, text, y + 6, font(fp, size), (0, 0, 0, 200), 7, (0, 0, 0, 200))
+        if y == 150:
+            y_after = y_end
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(9)))
+    for (text, _, fp, size, fill, edge), y in zip(texts, pos):
+        draw_centered(d, text, y, font(fp, size), fill, 3, edge)
     return img
 
 
