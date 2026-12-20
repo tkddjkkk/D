@@ -205,7 +205,8 @@ def main():
     # 디테일 모드(Cycles): 적은 샘플 + 디노이즈 + 프레임 간 BVH 재사용으로 프레임당 몇 초
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    sc.cycles.max_bounces = 4
+    sc.cycles.max_bounces = 2
+    sc.cycles.denoising_prefilter = "FAST"
     sc.render.use_persistent_data = True
     if spec.get("scene3d"):  # 배경 세트까지 같이 움직이는 한 장면으로 렌더 (그림자도 바닥에 생김)
         sd = spec["scene3d"]
