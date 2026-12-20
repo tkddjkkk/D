@@ -1,0 +1,748 @@
+{
+  "id": "004-zeigarnik",
+  "series_label": "오늘의 심리 #4",
+  "title_top": "끝까지 못 들은 말,\n왜 계속 생각나지?",
+  "style_prompt": "",
+  "character_prompt": "All students wear the same school uniform.",
+  "card": {
+    "enabled": false,
+    "term_ko": "자이가르닉 효과",
+    "term_en": "Zeigarnik Effect",
+    "summary": "",
+    "source": "Zeigarnik (1927)",
+    "duration": 3
+  },
+  "upload": {
+    "title": "끝까지 못 들은 말, 왜 계속 생각나지? #자이가르닉효과 #심리학",
+    "caption": "“그건… 내일 알려줄게.” 이 말 듣고 잠 못 잔 사람? 🙋\n\n윤재가 하려던 말, 뭐였을까? 👇",
+    "hashtags": [
+      "#자이가르닉효과",
+      "#심리학",
+      "#심리학용어",
+      "#오늘의심리",
+      "#설렘",
+      "#짝사랑",
+      "#학교생활",
+      "#릴스"
+    ],
+    "source": "Zeigarnik, B. (1927). Das Behalten erledigter und unerledigter Handlungen. Psychologische Forschung, 9, 1–85."
+  },
+  "subtitle_y": 0.86,
+  "scenes": [
+    {
+      "narration": "학교가 끝난 저녁, 윤재가 서아를 불러 세웠어요.",
+      "subtitle": "윤재가 서아를 불러 세웠다",
+      "min_duration": 4.5,
+      "image_prompt": "윤재가 서아를 불러 세웠다",
+      "scene3d": {
+        "set": "busstop_night",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 1.2,
+                "turn": 25
+              },
+              {
+                "do": "hop",
+                "t": 1.5,
+                "height": 0.12
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.2,
+                "t1": 1.4,
+                "from_x": 2.4
+              },
+              {
+                "do": "wave",
+                "t": 1.5,
+                "d": 0.9
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "“서아야, 나 사실… 너한테…”",
+      "subtitle": "“서아야, 나 사실…”",
+      "min_duration": 4.5,
+      "image_prompt": "“서아야, 나 사실…”",
+      "scene3d": {
+        "set": "busstop_night",
+        "set_args": {
+          "seed": 6
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": 15,
+                "tilt": 10
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.3,
+                "turn": -10,
+                "tilt": -12
+              },
+              {
+                "do": "bangs",
+                "t": 1.2
+              },
+              {
+                "do": "nod",
+                "t": 2.4,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "그 순간 버스가 도착했고, 윤재는 그대로 뛰어가 버렸어요.",
+      "subtitle": "그 순간, 버스 도착",
+      "min_duration": 4.5,
+      "image_prompt": "그 순간, 버스 도착",
+      "scene3d": {
+        "set": "busstop_night",
+        "set_args": {
+          "seed": 6,
+          "bus": true
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 0.5,
+                "height": 0.15
+              },
+              {
+                "do": "look",
+                "t": 1.6,
+                "turn": 40
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 2.8,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.2,
+                "turn": -30
+              },
+              {
+                "do": "turn",
+                "t": 0.5,
+                "rot": 70
+              },
+              {
+                "do": "walk",
+                "t0": 0.7,
+                "t1": 1.9,
+                "from_x": 0.5
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "그날 밤, 서아는 그 말이 자꾸만 맴돌았어요.",
+      "subtitle": "그날 밤, 자꾸 맴도는 그 말",
+      "min_duration": 4.5,
+      "image_prompt": "그날 밤, 자꾸 맴도는 그 말",
+      "scene3d": {
+        "set": "room_night",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": 0,
+            "rot": 0,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.5,
+                "turn": -30,
+                "tilt": 12
+              },
+              {
+                "do": "look",
+                "t": 2.0,
+                "turn": 30,
+                "tilt": -12
+              },
+              {
+                "do": "nod",
+                "t": 3.4,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "사실… 뭐? 나한테 뭘 말하려던 거지?",
+      "subtitle": "사실… 뭐?",
+      "min_duration": 4.0,
+      "image_prompt": "사실… 뭐?",
+      "scene3d": {
+        "set": "room_night",
+        "set_args": {
+          "seed": 9
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": 0,
+            "rot": 0,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 0.4,
+                "height": 0.18
+              },
+              {
+                "do": "cheeks",
+                "t": 1.0
+              },
+              {
+                "do": "look",
+                "t": 1.6,
+                "turn": -25,
+                "tilt": 15
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "다음 날 수업 시간에도, 머릿속엔 온통 그 말뿐이었죠.",
+      "subtitle": "수업 시간에도 그 말뿐",
+      "min_duration": 4.5,
+      "image_prompt": "수업 시간에도 그 말뿐",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": 30
+              },
+              {
+                "do": "look",
+                "t": 2.2,
+                "turn": -20,
+                "tilt": 10
+              },
+              {
+                "do": "look",
+                "t": 3.2,
+                "turn": 30
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.6,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.4,
+                "turn": -25
+              },
+              {
+                "do": "nod",
+                "t": 2.0,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "결국 서아가 먼저 물었어요. “어제 하려던 말, 뭐였어?”",
+      "subtitle": "“어제 하려던 말, 뭐였어?”",
+      "min_duration": 5.0,
+      "image_prompt": "“어제 하려던 말, 뭐였어?”",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {
+          "seed": 3
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.45,
+            "rot": 25,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.2,
+                "t1": 1.3,
+                "from_x": -2.4
+              },
+              {
+                "do": "hop",
+                "t": 1.6,
+                "height": 0.12
+              },
+              {
+                "do": "look",
+                "t": 2.0,
+                "tilt": 10
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 1.0,
+                "turn": -20
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "윤재는 씩 웃으며 말했죠. “그건… 내일 알려줄게.”",
+      "subtitle": "“그건… 내일 알려줄게.”",
+      "min_duration": 5.0,
+      "image_prompt": "“그건… 내일 알려줄게.”",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {
+          "seed": 5
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 2.6,
+                "height": 0.15
+              },
+              {
+                "do": "blush",
+                "t": 2.8
+              },
+              {
+                "do": "cheeks",
+                "t": 3.0
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "smile",
+                "t": 0.6
+              },
+              {
+                "do": "bangs",
+                "t": 0.9
+              },
+              {
+                "do": "wave",
+                "t": 2.4,
+                "d": 0.8
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "여러분도, 이런 경험 있죠?",
+      "subtitle": "여러분도 이런 경험 있죠?",
+      "min_duration": 4.5,
+      "image_prompt": "여러분도 이런 경험 있죠?",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 3,
+          "sign_set": 1,
+          "tower_x": -0.4
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "cheeks",
+                "t": 1.2
+              },
+              {
+                "do": "smile",
+                "t": 1.2
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "bangs",
+                "t": 0.8
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "한 연구에서, 사람들은 끝낸 일보다, 중간에 멈춘 일을 거의 두 배나 더 잘 기억했대요.",
+      "subtitle": "멈춘 일을 두 배 더 기억",
+      "min_duration": 5.5,
+      "image_prompt": "멈춘 일을 두 배 더 기억",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 4,
+          "sign_set": 0,
+          "tower_x": 0.6
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.6,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.5,
+                "turn": 20
+              },
+              {
+                "do": "nod",
+                "t": 1.4,
+                "n": 2
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": -20
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              },
+              {
+                "do": "nod",
+                "t": 2.6,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": true
+      }
+    },
+    {
+      "narration": "이렇게 끝나지 않은 일이 더 오래 기억에 남는 것을, 자이가르닉 효과라고 해요.",
+      "subtitle": "",
+      "image_prompt": "chalkboard",
+      "min_duration": 6.0,
+      "scene3d": {
+        "set": "chalkboard",
+        "camera": {
+          "pos": [
+            0,
+            -2.5,
+            1.7
+          ],
+          "target": [
+            0,
+            0.18,
+            1.72
+          ],
+          "lens": 32,
+          "fstop": 2.4
+        }
+      },
+      "board": {
+        "title_ko": "자이가르닉 효과",
+        "title_en": "Zeigarnik Effect",
+        "lines": [
+          "끝나지 않은 일이",
+          "더 오래 기억에 남는 현상"
+        ],
+        "source": "Zeigarnik, 1927"
+      }
+    }
+  ]
+}

@@ -761,9 +761,17 @@ def convenience_store(seed=4):
     _shop_row(7, seed)
 
 
-def bus_stop_night(seed=5):
-    """버스 정류장: 지붕 있는 쉼터 + 벤치 + 정류장 표지판, 뒤로 가게들."""
+def bus_stop_night(seed=5, bus=False):
+    """버스 정류장: 지붕 있는 쉼터 + 벤치 + 정류장 표지판, 뒤로 가게들. bus=True면 뒤에 버스가 서 있다."""
     _night(-1.4)
+    if bus:
+        body = mat("busbody", srgb("#3FA66B"), 0.6)
+        box((1.2, -1.7, 1.45), (7.0, 1.6, 2.5), body, 0.12, name="bus")
+        box((1.2, -2.52, 2.0), (6.4, 0.04, 0.8), mat("buswin", srgb("#BFE3F2"), 0.3, emit=(0.9, 0.97, 1), emit_strength=0.6), 0, name="buswin")
+        box((1.2, -2.52, 0.55), (7.0, 0.04, 0.25), mat("busband", srgb("#F2F0EA"), 0.6), 0, name="busband")
+        for wx in (-1.3, 3.6):
+            kit.capsule((wx, -2.0, 0.32), (wx, -1.4, 0.32), 0.3, mat("tire", srgb("#22222A"), 0.9))
+        sign_board(-1.6, -2.56, 2.75, 1.4, 0.32, "cyan", "472", bg="#1A1A22")
     box((0, -2.6, -0.04), (60, 1.2, 0.1), mat("croad", srgb("#4A4652"), 0.95, 0.1), 0, name="road_edge")
     frame = mat("shelter", srgb("#3E5A8A"), 0.6)
     for x in (-1.6, 1.6):
@@ -782,10 +790,60 @@ def bus_stop_night(seed=5):
     _shop_row(8, seed + 2)
 
 
+def room_night(seed=7):
+    """서아 방 (밤): 창밖 달과 도시 불빛, 침대, 책상 스탠드, 전구 줄."""
+    box((0, 0, -0.05), (20, 20, 0.1), mat("rfloor", srgb("#C9A27E"), 0.8), 0, name="floor")
+    box((0, -1.9, 5.0), (14, 0.2, 10.0), mat("rwall", srgb("#C7BCE0"), 0.9), 0, name="backwall")
+    box((0, -2.02, 3.0), (2.6, 0.06, 2.0), mat("rframe", srgb("#F2EEE8"), 0.6), 0.01, name="winframe")
+    box((0, -2.06, 3.0), (2.4, 0.04, 1.8), mat("rsky", srgb("#1F2552"), 0.9), 0, name="winsky")
+    sphere((0.6, -2.1, 3.4), (0.22, 0.03, 0.22), mat("moon", (1, 0.97, 0.85), 0.5, emit=(1, 0.95, 0.8), emit_strength=3), name="moon")
+    rnd = random.Random(seed)
+    for _ in range(26):
+        c = rnd.choice([(1, 0.8, 0.5), (1, 0.45, 0.7), (0.4, 0.85, 1)])
+        box((rnd.uniform(-1.1, 1.1), -2.09, rnd.uniform(2.2, 2.9)), (0.06, 0.01, 0.05),
+            mat("rdot%d" % int(c[1] * 10), c, 0.3, emit=c, emit_strength=4), 0, name="citydot")
+    box((0, -2.05, 3.0), (0.05, 0.03, 1.8), mat("rframe", srgb("#F2EEE8"), 0.6), 0, name="winbar")
+    # 침대 (왼쪽)
+    box((-2.2, -2.9, 0.3), (2.0, 1.8, 0.6), mat("rbed", srgb("#8C6A4E"), 0.6), 0.03, name="bed")
+    box((-2.2, -2.9, 0.68), (1.9, 1.7, 0.2), mat("rblanket", srgb("#F2A7B5"), 0.85), 0.06, name="blanket")
+    sphere((-2.6, -2.3, 0.85), (0.4, 0.25, 0.14), mat("rpillow", srgb("#FFFFFF"), 0.8), name="pillow")
+    # 책상 + 스탠드 (오른쪽)
+    box((2.2, -2.5, 0.75), (1.8, 0.8, 0.08), mat("rdesk", srgb("#E8D6BC"), 0.6), 0.01, name="desk")
+    for dx in (-0.8, 0.8):
+        box((2.2 + dx, -2.5, 0.37), (0.08, 0.7, 0.74), mat("rdesk", srgb("#E8D6BC"), 0.6), 0, name="leg")
+    kit.capsule((2.7, -2.4, 0.8), (2.7, -2.4, 1.3), 0.025, mat("pole", srgb("#3E4450"), 0.5))
+    sphere((2.6, -2.4, 1.35), (0.18, 0.18, 0.12), mat("lampshade", (1, 0.8, 0.55), 0.6, emit=(1, 0.75, 0.45), emit_strength=4), name="lamp")
+    book_stack(1.8, -2.5, 0.8, n=3, seed=seed)
+    string_lights(-3.5, 3.5, -1.98, 4.4, n=12)
+    for px, pc in ((-1.7, "#F4D06F"), (1.6, "#9BD3C0")):
+        box((px, -1.98, 3.1), (0.55, 0.02, 0.75), mat("poster" + pc, srgb(pc), 0.8), 0.005, name="poster")
+    kit.world((0.08, 0.08, 0.2), 0.5)
+    kit.area((0, -7, 4), (0, -2, 1.2), 500, 6, (1.0, 0.85, 0.7))
+
+
+def classroom_day(seed=8):
+    """낮 교실: 칠판, 창문 밖 파란 하늘, 시계, 뒤쪽 책상 줄."""
+    box((0, 0, -0.05), (20, 20, 0.1), mat("cfloor", srgb("#C9A27A"), 0.8), 0, name="floor")
+    box((0, -1.6, 5.0), (14, 0.2, 10.0), mat("cwall", srgb("#F0E9DA"), 0.9), 0, name="backwall")
+    box((0, -1.72, 0.5), (14, 0.05, 1.0), mat("cwain", srgb("#A9C9B4"), 0.8), 0, name="wainscot")
+    box((-1.4, -1.74, 2.9), (3.6, 0.06, 1.6), mat("cframe", srgb("#8A6038"), 0.5), 0.01, name="board_frame")
+    box((-1.4, -1.78, 2.9), (3.4, 0.03, 1.4), mat("cboard", srgb("#2F5A45"), 0.95), 0, name="board")
+    for wx in (2.0, 3.6):
+        box((wx, -1.74, 3.0), (1.3, 0.05, 1.6), mat("cwframe", srgb("#FFFFFF"), 0.6), 0.01, name="winframe")
+        box((wx, -1.77, 3.0), (1.15, 0.03, 1.45), mat("csky", srgb("#8FD0F2"), 0.5, emit=(0.7, 0.9, 1), emit_strength=0.5), 0, name="sky")
+    clock(0.9, -1.74, 4.1, 0.28)
+    for dx in (-3.2, -1.6, 1.6, 3.2):
+        box((dx, -2.8, 0.72), (1.1, 0.7, 0.06), mat("cdesk", srgb("#D9B98E"), 0.6), 0.01, name="desk")
+        box((dx, -2.8, 0.36), (1.0, 0.6, 0.7), mat("cdeskleg", srgb("#7D8A99"), 0.6), 0.02, name="desk_base")
+    kit.world((0.85, 0.85, 0.85), 0.8)
+    kit.area((0, -7, 4), (0, -2, 1.2), 600, 6, (1.0, 0.97, 0.92))
+
+
 SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
         "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
         "downtown": downtown, "shop": shop_interior, "hongdae": hongdae, "academy": academy_street, "crosswalk": crosswalk_street,
-        "convenience": convenience_store, "busstop_night": bus_stop_night}
+        "convenience": convenience_store, "busstop_night": bus_stop_night,
+        "room_night": room_night, "classroom_day": classroom_day}
 
 def headlights(x, y, z=0.55, power=900):
     """다가오는 차의 전조등 두 개 + 눈부신 빛 (인물 쪽을 향함)."""
