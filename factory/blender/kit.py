@@ -374,7 +374,7 @@ def flat_style(sc=None):
     sc.display.render_aa = "8"
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
-    sc.view_settings.exposure = 0.25
+    sc.view_settings.exposure = 0.55
 
 
 def render(path, samples=None, res_pct=100):

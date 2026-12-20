@@ -678,9 +678,114 @@ def hongdae(seed=1, tower_x=0.6, sign_set=0):
     kit.area((0, -1, 6), (0, 3, 0), 300, 8, (0.7, 0.7, 1.0))
 
 
+# ------------------------------------------------------------------ 밤거리 장면별 배경 (단순한 그림체용)
+# 인물은 y≈-4.6, 카메라는 (0,-7.5,1.1)에서 +Y를 본다.
+def _night(tower_x=0.8, tower=True, pave="#8E8796"):
+    box((0, 0, -0.05), (60, 40, 0.1), mat("npave" + pave, srgb(pave), 0.95, 0.1), 0, name="pave")
+    sky(40, (0.06, 0.08, 0.22), (0.34, 0.22, 0.42))
+    sphere((-3.2, 38, 19), (1.0, 0.2, 1.0), mat("moon", (1, 0.97, 0.85), 0.5, emit=(1, 0.95, 0.8), emit_strength=3), name="moon")
+    if tower:
+        namsan_tower(tower_x, 30, 1.6)
+    kit.world((0.07, 0.09, 0.25), 1.0)
+    kit.area((-1.5, -9.0, 4.0), (0, -2, 1.2), 600, 6, (1.0, 0.88, 0.75))
+    kit.area((0, -3, 6), (0, 0, 0), 300, 8, (0.7, 0.7, 1.0))
+
+
+def _shop_row(y, seed, x_range=(-7, 7)):
+    """뒤쪽 낮은 가게 줄 (색만 다른 단순한 상자)."""
+    rnd = random.Random(seed)
+    x = x_range[0]
+    while x < x_range[1]:
+        w = rnd.uniform(1.8, 2.8)
+        h = rnd.uniform(2.4, 4.2)
+        _bldg(x + w / 2, y, w - 0.1, h, rnd.choice(["#F4B6C2", "#7CCFB8", "#F2C14E", "#9BB7E8", "#C9A2E0", "#F29E6B", "#B4553E"]))
+        for k in range(int(w // 0.8)):
+            _win(x + 0.5 + k * 0.8, y, h * 0.65, 0.4, 0.5, (1, 0.82, 0.55))
+        x += w
+
+
+def academy_street(seed=2):
+    """학원가: 세로로 쌓인 학원 간판들이 붙은 큰 건물."""
+    _night(1.6)
+    _bldg(-1.6, 1.5, 4.2, 6.2, "#D8D2C8")
+    for row in range(4):
+        for col in range(4):
+            _win(-3.0 + col * 0.95, 1.5, 2.0 + row * 1.1, 0.6, 0.7, (1.0, 0.95, 0.75), 0.8)
+    sign_board(-1.6, 1.44, 5.6, 3.0, 0.6, "cyan", "수학학원", bg="#1E2340")
+    sign_board(-1.6, 1.44, 1.25, 3.6, 0.55, "pink", "영어학원 · 독서실", bg="#3A1E30")
+    box((-1.6, 1.44, 0.45), (1.4, 0.05, 0.9), mat("door", srgb("#F6E6C8"), 0.6), 0, name="door")
+    _bldg(3.2, 0.2, 2.6, 4.0, "#7CCFB8")
+    sign_board(3.2, 0.15, 3.0, 1.6, 0.5, "yellow", "분식", bg="#3A2A20")
+    _shop_row(6, seed)
+    street_lamp(2.0, -2.6, 3.2)
+
+
+def crosswalk_street(seed=3):
+    """횡단보도: 발밑의 흰 줄무늬 + 보행자 신호등, 길 건너 가게들."""
+    _night(-0.6)
+    box((0, -4.0, -0.04), (60, 6.0, 0.1), mat("croad", srgb("#4A4652"), 0.95, 0.1), 0, name="road")
+    for i in range(-7, 8):
+        box((i * 0.6, -4.0, 0.02), (0.36, 5.4, 0.02), mat("stripe2", srgb("#F2F0EA"), 0.9), 0, name="stripe")
+    box((0, -0.9, 0.06), (60, 0.25, 0.12), mat("hcurb", srgb("#B8B2BE"), 0.9), 0.01, name="curb")
+    # 보행자 신호등 (초록 사람)
+    kit.capsule((2.2, -1.2, 0), (2.2, -1.2, 2.6), 0.05, mat("pole", srgb("#3E4450"), 0.5))
+    box((2.2, -1.25, 2.3), (0.4, 0.25, 0.75), mat("sigbox", srgb("#2A2A30"), 0.6), 0.03, name="sigbox")
+    box((2.2, -1.39, 2.48), (0.26, 0.02, 0.26), mat("sigred", srgb("#5A2222"), 0.6), 0.01, name="red")
+    box((2.2, -1.39, 2.14), (0.26, 0.02, 0.26), mat("siggreen", srgb("#4CFF8A"), 0.6, emit=(0.3, 1, 0.5), emit_strength=3), 0.01, name="green")
+    _shop_row(1.5, seed)
+    _shop_row(7, seed + 1)
+    for lx in (-4.0, 4.4):
+        street_lamp(lx, -0.6, 3.2)
+
+
+def convenience_store(seed=4):
+    """편의점 앞: 하얀 건물 + 초록·파랑 띠 간판, 진열대가 보이는 통유리, 파라솔 테이블."""
+    _night(2.6, pave="#9A94A2")
+    box((-0.4, 0.0, 1.7), (6.0, 1.6, 3.4), mat("cvwall", srgb("#F4F4F0"), 0.9), 0.03, name="cv")
+    box((-0.4, -0.82, 3.05), (6.0, 0.08, 0.5), mat("cvband1", srgb("#2FB37A"), 0.8), 0, name="band")
+    box((-0.4, -0.82, 2.72), (6.0, 0.08, 0.16), mat("cvband2", srgb("#2F6FD6"), 0.8), 0, name="band2")
+    neon_text("편의점 24", (-0.4, -0.88, 3.05), 0.36, "white", 4)
+    box((-1.0, -0.82, 1.15), (4.2, 0.04, 2.0), mat("cvglass", srgb("#DDEFF6"), 0.4, emit=(0.9, 0.97, 1), emit_strength=0.8), 0, name="glass")
+    rnd = random.Random(seed)
+    for row in range(3):  # 유리 너머 진열대 상품
+        for k in range(14):
+            c = rnd.choice(["#E84A6F", "#F2C14E", "#4FA3E8", "#7CCF6B", "#F29E6B", "#B07CFF"])
+            box((-2.9 + k * 0.27, -0.86, 0.45 + row * 0.55), (0.2, 0.03, 0.3), mat("goods" + c, srgb(c), 0.8), 0, name="goods")
+    box((1.95, -0.82, 1.0), (1.0, 0.05, 2.0), mat("cvdoor", srgb("#CFE8F2"), 0.4), 0, name="door")
+    # 파라솔 테이블 + 아이스크림 냉동고
+    kit.capsule((-3.4, -2.2, 0), (-3.4, -2.2, 2.0), 0.03, mat("pole", srgb("#3E4450"), 0.5))
+    sphere((-3.4, -2.2, 2.0), (0.9, 0.9, 0.22), mat("parasol", srgb("#2FB37A"), 0.8), name="parasol")
+    box((-3.4, -2.2, 0.72), (0.8, 0.8, 0.05), mat("ptable", srgb("#F4F4F0"), 0.8), 0.01, name="ptable")
+    box((3.4, -1.2, 0.45), (1.1, 0.7, 0.9), mat("freezer", srgb("#F4F4F0"), 0.8), 0.04, name="freezer")
+    box((3.4, -1.56, 0.6), (0.9, 0.02, 0.4), mat("freezerlogo", srgb("#E84A6F"), 0.8), 0, name="logo")
+    _shop_row(7, seed)
+
+
+def bus_stop_night(seed=5):
+    """버스 정류장: 지붕 있는 쉼터 + 벤치 + 정류장 표지판, 뒤로 가게들."""
+    _night(-1.4)
+    box((0, -2.6, -0.04), (60, 1.2, 0.1), mat("croad", srgb("#4A4652"), 0.95, 0.1), 0, name="road_edge")
+    frame = mat("shelter", srgb("#3E5A8A"), 0.6)
+    for x in (-1.6, 1.6):
+        box((x, -3.2, 1.2), (0.1, 0.1, 2.4), frame, 0.01, name="post")
+    box((0, -3.5, 2.45), (3.6, 1.0, 0.1), frame, 0.02, name="roof")
+    box((0, -2.9, 1.3), (3.2, 0.04, 1.8), mat("shglass", srgb("#BFD9EE"), 0.4), 0, name="backglass")
+    box((-0.9, -2.92, 1.4), (1.0, 0.03, 1.3), mat("ad", srgb("#F4B6C2"), 0.8, emit=(1, 0.8, 0.85), emit_strength=0.8), 0, name="ad")
+    neon_text("버스", (-0.9, -2.96, 1.45), 0.3, "pink", 4)
+    box((0.6, -3.15, 0.45), (1.8, 0.4, 0.06), mat("bench", srgb("#C98E5A"), 0.8), 0.01, name="bench")
+    # 정류장 표지판
+    kit.capsule((1.25, -3.9, 0), (1.25, -3.9, 2.7), 0.04, mat("pole", srgb("#3E4450"), 0.5))
+    sphere((1.25, -3.93, 2.75), (0.3, 0.05, 0.3), mat("busstopsign", srgb("#2F6FD6"), 0.8), name="sign")
+    neon_text("B", (1.25, -3.99, 2.75), 0.3, "white", 4)
+    box((1.25, -3.95, 1.9), (0.5, 0.03, 0.6), mat("routes", srgb("#F2F0EA"), 0.8), 0, name="routes")
+    _shop_row(2.0, seed)
+    _shop_row(8, seed + 2)
+
+
 SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
         "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
-        "downtown": downtown, "shop": shop_interior, "hongdae": hongdae}
+        "downtown": downtown, "shop": shop_interior, "hongdae": hongdae, "academy": academy_street, "crosswalk": crosswalk_street,
+        "convenience": convenience_store, "busstop_night": bus_stop_night}
 
 def headlights(x, y, z=0.55, power=900):
     """다가오는 차의 전조등 두 개 + 눈부신 빛 (인물 쪽을 향함)."""
