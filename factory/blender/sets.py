@@ -840,11 +840,111 @@ def classroom_day(seed=8):
     kit.area((0, -7, 4), (0, -2, 1.2), 600, 6, (1.0, 0.97, 0.92))
 
 
+def _hall_base(wall, floor="#C9A27A", seed=0):
+    box((0, 0, -0.05), (20, 20, 0.1), mat("hfloor" + floor, srgb(floor), 0.7), 0, name="floor")
+    box((0, -1.6, 5.0), (14, 0.2, 10.0), mat("hwall" + wall, srgb(wall), 0.9), 0, name="backwall")
+
+
+def bunting(x0, x1, y, z, seed=0):
+    """축제 삼각 깃발 줄."""
+    rnd = random.Random(seed)
+    n = int((x1 - x0) / 0.42)
+    for i in range(n):
+        x = x0 + i * 0.42
+        c = rnd.choice(["#F25C7A", "#F2C14E", "#5CC6F2", "#7CD992", "#B38CF2"])
+        zz = z - 0.18 * math.sin(math.pi * i / max(1, n - 1))
+        box((x, y, zz - 0.14), (0.3, 0.02, 0.28), mat("flag" + c, srgb(c), 0.7), 0, name="flag", rot=(0, math.radians(45), 0))
+
+
+def balloons(x, y, z, seed=0):
+    rnd = random.Random(seed)
+    for i in range(3):
+        c = rnd.choice(["#F25C7A", "#F2C14E", "#5CC6F2", "#B38CF2"])
+        bx, bz = x + (i - 1) * 0.28, z + rnd.uniform(0, 0.3)
+        sphere((bx, y, bz), (0.2, 0.2, 0.25), mat("balloon" + c, srgb(c), 0.25), name="balloon")
+        kit.capsule((bx, y, bz - 0.25), (x, y, z - 0.9), 0.005, mat("string", srgb("#EEEEEE"), 0.8))
+
+
+def festival_hall(seed=10):
+    """학교 축제 복도 (낮): 현수막, 삼각 깃발, 풍선, 사물함, 창문."""
+    _hall_base("#F3EBDD", seed=seed)
+    box((0, -1.72, 0.5), (14, 0.05, 1.0), mat("hwain", srgb("#9CC5D9"), 0.8), 0, name="wainscot")
+    sign_board(0, -1.74, 3.35, 3.4, 0.62, "pink", "학교 축제", bg="#F25C7A", strength=2)
+    for wx in (-2.9, 2.9):
+        box((wx, -1.74, 2.7), (1.4, 0.05, 1.5), mat("cwframe", srgb("#FFFFFF"), 0.6), 0.01, name="winframe")
+        box((wx, -1.77, 2.7), (1.25, 0.03, 1.35), mat("csky", srgb("#8FD0F2"), 0.5, emit=(0.7, 0.9, 1), emit_strength=0.5), 0, name="sky")
+    rnd = random.Random(seed)
+    for i in range(6):  # 사물함
+        c = rnd.choice(["#7FA7D9", "#8CC7B0", "#F2B07A"])
+        box((-1.25 + i * 0.5, -1.72, 1.0), (0.46, 0.25, 1.9), mat("locker" + c, srgb(c), 0.5), 0.01, name="locker")
+    bunting(-3.8, 3.8, -1.75, 4.1, seed)
+    balloons(-1.9, -2.0, 2.6, seed)
+    balloons(1.9, -2.0, 2.5, seed + 1)
+    kit.world((0.85, 0.85, 0.85), 0.8)
+    kit.area((0, -7, 4), (0, -2, 1.2), 600, 6, (1.0, 0.97, 0.92))
+
+
+def haunted_entrance(seed=11):
+    """귀신의 집 입구: 검은 커튼 문, 빨간 '귀신의 집' 간판, 피 묻은 손바닥 자국, 축제 깃발."""
+    _hall_base("#6E6480", floor="#8C7A6A", seed=seed)
+    box((0, -1.74, 1.3), (1.9, 0.06, 2.6), mat("doorframe", srgb("#3A2A22"), 0.6), 0.02, name="doorframe")
+    box((0, -1.78, 1.25), (1.6, 0.04, 2.5), mat("curtain", srgb("#141018"), 0.95), 0, name="curtain")
+    sign_board(0, -1.8, 3.05, 2.6, 0.6, "red", "귀신의 집", bg="#14080A", text_color="red", strength=6)
+    rnd = random.Random(seed)
+    for _ in range(6):
+        x = rnd.choice([-1, 1]) * rnd.uniform(1.2, 2.6)
+        sphere((x, -1.71, rnd.uniform(1.0, 2.4)), (0.13, 0.01, 0.17), mat("hand", srgb("#B3121C"), 0.6), name="hand")
+    for x in (-2.4, 2.4):  # 종이 유령
+        sphere((x, -1.75, 2.9), (0.3, 0.05, 0.36), PAPER(), name="paperghost")
+        for ex in (-0.1, 0.1):
+            sphere((x + ex, -1.8, 2.95), (0.04, 0.01, 0.06), mat("ink", srgb("#111111"), 0.5), name="ghosteye")
+    bunting(-3.8, 3.8, -1.75, 4.1, seed)
+    kit.world((0.15, 0.1, 0.2), 0.5)
+    kit.area((0, -7, 4), (0, -2, 1.2), 320, 6, (1.0, 0.85, 0.85))
+    kit.area((0, -2.6, 3.6), (0, 0.3, 0), 120, 2.0, (1.0, 0.2, 0.2))
+
+
+def haunted_dark(seed=12):
+    """귀신의 집 안 (깜깜한 교실): 검은 천, 쌓인 책상, 빨간 조명, 매달린 전구."""
+    _hall_base("#1C1822", floor="#3A3038", seed=seed)
+    rnd = random.Random(seed)
+    for i in range(9):  # 늘어진 천
+        x = -4 + i
+        box((x, -1.7 - rnd.uniform(0, 0.2), 2.6), (0.9, 0.05, 5.2), mat("drape", srgb(rnd.choice(["#141018", "#201826"])), 0.95), 0, name="drape")
+    for x, r in ((-2.6, 8), (2.7, -12)):  # 기울어진 책상 더미
+        box((x, -2.3, 0.4), (1.1, 0.7, 0.8), mat("cdeskleg", srgb("#4A4F59"), 0.6), 0.02, name="desk", rot=(0, math.radians(r), 0))
+        box((x + 0.1, -2.3, 1.0), (1.1, 0.7, 0.08), mat("cdesk", srgb("#6E5A44"), 0.6), 0.01, name="desktop", rot=(0, math.radians(-r), 0))
+    kit.capsule((0.6, -2.4, 5), (0.6, -2.4, 3.3), 0.01, mat("wire", srgb("#111111"), 0.8))
+    sphere((0.6, -2.4, 3.2), (0.1, 0.1, 0.13), mat("bulb", (1, 0.4, 0.3), 0.4, emit=(1, 0.35, 0.25), emit_strength=8), name="bulb")
+    kit.world((0.03, 0.02, 0.05), 0.4)
+    kit.area((0, -7, 4), (0, -2, 1.2), 190, 6, (0.65, 0.65, 1.0))
+    kit.area((-3, -4.6, 2.5), (0, 0, 1.4), 260, 1.5, (1.0, 0.15, 0.15))
+    kit.point((0.6, -2.6, 3.0), 60, (1.0, 0.4, 0.3), 0.15)
+
+
+def ghost(x, y, z=0.0):
+    """튀어나오는 이불 귀신. 루트 empty를 돌려준다 (animate.py가 키프레임)."""
+    bpy_ = __import__("bpy")
+    bpy_.ops.object.empty_add(location=(x, y, z))
+    root = bpy_.context.object
+    root.name = "ghost"
+    white = mat("ghostsheet", srgb("#F4F2FA"), 0.7)
+    sphere((0, 0, 1.75), (0.55, 0.5, 0.55), white, parent=root, name="ghost_head")
+    kit.capsule((0, 0, 0.35), (0, 0, 1.6), 0.6, white, parent=root)
+    for ex in (-0.18, 0.18):
+        sphere((ex, -0.5, 1.8), (0.1, 0.06, 0.15), mat("ghosteyes", srgb("#111111"), 0.5), parent=root, name="ghost_eye")
+    sphere((0, -0.56, 1.5), (0.12, 0.06, 0.16), mat("ghostmouth", srgb("#2A0A0E"), 0.5), parent=root, name="ghost_mouth")
+    for ax in (-1, 1):
+        kit.capsule((ax * 0.5, 0, 1.3), (ax * 0.95, -0.2, 1.75), 0.14, white, parent=root)
+    return root
+
+
 SETS = {"classroom": classroom, "chalkboard": chalkboard_set, "bedroom": bedroom, "study": study, "path": path_sunset,
         "hallway": hallway, "library": library, "busstop": busstop, "schoolyard": schoolyard,
         "downtown": downtown, "shop": shop_interior, "hongdae": hongdae, "academy": academy_street, "crosswalk": crosswalk_street,
         "convenience": convenience_store, "busstop_night": bus_stop_night,
-        "room_night": room_night, "classroom_day": classroom_day}
+        "room_night": room_night, "classroom_day": classroom_day,
+        "festival": festival_hall, "haunted_entrance": haunted_entrance, "haunted_dark": haunted_dark}
 
 def headlights(x, y, z=0.55, power=900):
     """다가오는 차의 전조등 두 개 + 눈부신 빛 (인물 쪽을 향함)."""

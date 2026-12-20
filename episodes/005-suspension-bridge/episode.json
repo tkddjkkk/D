@@ -1,0 +1,718 @@
+{
+  "id": "005-suspension-bridge",
+  "series_label": "오늘의 심리 #5",
+  "title_top": "귀신의 집 나왔는데,\n왜 아직도 두근거리지?",
+  "style_prompt": "",
+  "character_prompt": "All students wear the same school uniform.",
+  "card": {
+    "enabled": false,
+    "term_ko": "흔들다리 효과",
+    "term_en": "Suspension Bridge Effect",
+    "summary": "",
+    "source": "Dutton & Aron (1974)",
+    "duration": 3
+  },
+  "upload": {
+    "title": "귀신의 집 나왔는데, 왜 아직도 두근거리지? #흔들다리효과 #심리학",
+    "caption": "무서워서 뛴 심장, 설렘이었을까? 👻💓\n\n같이 귀신의 집 가고 싶은 사람 태그 👇",
+    "hashtags": [
+      "#흔들다리효과",
+      "#심리학",
+      "#심리학용어",
+      "#오늘의심리",
+      "#설렘",
+      "#짝사랑",
+      "#학교축제",
+      "#릴스"
+    ],
+    "source": "Dutton, D. G., & Aron, A. P. (1974). Some evidence for heightened sexual attraction under conditions of high anxiety. Journal of Personality and Social Psychology, 30(4), 510–517."
+  },
+  "subtitle_y": 0.86,
+  "scenes": [
+    {
+      "narration": "학교 축제 날, 서아는 제비뽑기로 윤재와 짝이 됐어요.",
+      "subtitle": "제비뽑기로 윤재와 짝!",
+      "min_duration": 4.5,
+      "image_prompt": "제비뽑기로 윤재와 짝!",
+      "scene3d": {
+        "set": "festival",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.3,
+                "turn": 20
+              },
+              {
+                "do": "hop",
+                "t": 1.6,
+                "height": 0.3
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.2,
+                "t1": 1.4,
+                "from_x": 2.4
+              },
+              {
+                "do": "wave",
+                "t": 1.6,
+                "d": 0.9
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "하필이면, 둘이 들어갈 곳은 귀신의 집이었죠.",
+      "subtitle": "하필이면, 귀신의 집",
+      "min_duration": 4.0,
+      "image_prompt": "하필이면, 귀신의 집",
+      "scene3d": {
+        "set": "haunted_entrance",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.55,
+            "rot": 10,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.4,
+                "turn": -15,
+                "nod": -8
+              },
+              {
+                "do": "shake",
+                "t": 1.2,
+                "d": 1.8
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.55,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": 15,
+                "nod": -8
+              },
+              {
+                "do": "nod",
+                "t": 2.2,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "깜깜한 교실 안, 발소리만 울렸어요.",
+      "subtitle": "깜깜한 교실, 발소리만",
+      "min_duration": 4.0,
+      "image_prompt": "깜깜한 교실, 발소리만",
+      "scene3d": {
+        "set": "haunted_dark",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.1,
+                "t1": 2.4,
+                "from_x": -2.8
+              },
+              {
+                "do": "look",
+                "t": 2.6,
+                "turn": -35
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.3,
+                "t1": 2.6,
+                "from_x": -1.8
+              },
+              {
+                "do": "look",
+                "t": 2.8,
+                "turn": 30
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "그때, 갑자기 귀신이 튀어나왔고,",
+      "subtitle": "그때, 귀신이 튀어나왔다!",
+      "min_duration": 3.6,
+      "image_prompt": "그때, 귀신이 튀어나왔다!",
+      "scene3d": {
+        "set": "haunted_dark",
+        "set_args": {
+          "seed": 13
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.6,
+            "rot": 15,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 0.75,
+                "height": 0.4
+              },
+              {
+                "do": "shake",
+                "t": 1.4,
+                "d": 1.6
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.6,
+            "rot": -15,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 0.8,
+                "height": 0.3
+              },
+              {
+                "do": "look",
+                "t": 0.8,
+                "turn": -20,
+                "nod": -10
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "ghosts": [
+          {
+            "x": 0,
+            "y": -3.2,
+            "t": 0.5,
+            "scale": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "narration": "서아는 저도 모르게, 윤재의 팔을 꽉 붙잡았어요.",
+      "subtitle": "저도 모르게 꽉!",
+      "min_duration": 4.5,
+      "image_prompt": "저도 모르게 꽉!",
+      "scene3d": {
+        "set": "haunted_dark",
+        "set_args": {
+          "seed": 14
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.42,
+            "rot": 25,
+            "actions": [
+              {
+                "do": "grab",
+                "t": 0.4,
+                "d": 3.4
+              },
+              {
+                "do": "look",
+                "t": 0.5,
+                "turn": 30,
+                "tilt": -8
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.45,
+            "rot": -15,
+            "actions": [
+              {
+                "do": "look",
+                "t": 1.2,
+                "turn": 25
+              },
+              {
+                "do": "blush",
+                "t": 1.6
+              }
+            ],
+            "y": -4.6,
+            "blush": true
+          }
+        ],
+        "ghosts": [
+          {
+            "x": -1.9,
+            "y": -3.0,
+            "t": 0.0,
+            "scale": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "narration": "밖으로 나왔는데도, 심장이 멈추질 않았어요.",
+      "subtitle": "나왔는데도 두근두근",
+      "min_duration": 4.0,
+      "image_prompt": "나왔는데도 두근두근",
+      "scene3d": {
+        "set": "festival",
+        "set_args": {
+          "seed": 15
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "cheeks",
+                "t": 0.5
+              },
+              {
+                "do": "hop",
+                "t": 1.8,
+                "height": 0.12
+              },
+              {
+                "do": "blush",
+                "t": 0.5
+              }
+            ],
+            "y": -4.6,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": 25
+              },
+              {
+                "do": "smile",
+                "t": 1.4
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "이 두근거림… 혹시 윤재 때문인가?",
+      "subtitle": "혹시… 윤재 때문?",
+      "min_duration": 4.0,
+      "image_prompt": "혹시… 윤재 때문?",
+      "scene3d": {
+        "set": "festival",
+        "set_args": {
+          "seed": 16
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.3,
+                "turn": 20,
+                "tilt": 10
+              },
+              {
+                "do": "cheeks",
+                "t": 1.4
+              },
+              {
+                "do": "smile",
+                "t": 1.4
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "bangs",
+                "t": 0.8
+              },
+              {
+                "do": "smile",
+                "t": 1.2
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "narration": "여러분도, 이런 경험 있죠?",
+      "subtitle": "여러분도 이런 경험 있죠?",
+      "min_duration": 4.5,
+      "image_prompt": "여러분도 이런 경험 있죠?",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 3,
+          "sign_set": 1,
+          "tower_x": -0.4
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "cheeks",
+                "t": 1.2
+              },
+              {
+                "do": "smile",
+                "t": 1.2
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "bangs",
+                "t": 0.8
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ],
+        "flat": false,
+        "samples": 6
+      }
+    },
+    {
+      "narration": "한 연구에서, 흔들리는 다리 위에서 만난 사람에게, 훨씬 더 많이 연락했대요.",
+      "subtitle": "흔들다리 위 만남, 연락 4배",
+      "min_duration": 5.5,
+      "image_prompt": "흔들다리 위 만남, 연락 4배",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 4,
+          "sign_set": 0,
+          "tower_x": 0.6
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.5,
+                "turn": 20
+              },
+              {
+                "do": "nod",
+                "t": 1.4,
+                "n": 2
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": -20
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              },
+              {
+                "do": "nod",
+                "t": 2.6,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": false,
+        "samples": 6
+      }
+    },
+    {
+      "narration": "이렇게 긴장해서 뛰는 심장을 설렘으로 착각하는 것을, 흔들다리 효과라고 해요.",
+      "subtitle": "",
+      "image_prompt": "chalkboard",
+      "min_duration": 6.0,
+      "scene3d": {
+        "set": "chalkboard",
+        "camera": {
+          "pos": [
+            0,
+            -2.5,
+            1.7
+          ],
+          "target": [
+            0,
+            0.18,
+            1.72
+          ],
+          "lens": 32,
+          "fstop": 2.4
+        }
+      },
+      "board": {
+        "title_ko": "흔들다리 효과",
+        "title_en": "Suspension Bridge Effect",
+        "lines": [
+          "긴장으로 뛰는 심장을",
+          "설렘으로 착각하는 현상"
+        ],
+        "source": "Dutton & Aron, 1974"
+      }
+    }
+  ]
+}

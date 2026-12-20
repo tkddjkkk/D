@@ -170,6 +170,33 @@ def animate_actor(k, a, dur, rnd):
                     k.rot(o, t0 + 0.35, -70, math.degrees(o.rotation_euler[1]), 0)
             # 바람에 살랑: 고개 살짝
             k.rot(neck, t0 + 0.35, base_neck[0] - 6, base_neck[1] + 4, base_neck[2])
+        elif do == "grab":  # 옆 사람 팔을 꽉 붙잡기: 팔을 뻗고 몸을 살짝 기울여 다가감
+            t0, d = ac["t"], ac.get("d", 2.0)
+            arm = armR if ac.get("side", "R") == "R" else armL
+            s = 1 if arm is armR else -1
+            dx = ac.get("dx", 0.18) * s
+            x0 = a.get("x", 0)
+            k.rot(arm, t0, 0, -6 * s, 0)
+            k.loc(root, t0, x=x0)
+            k.rot(arm, t0 + 0.15, -35, -75 * s, 0)
+            k.loc(root, t0 + 0.15, x=x0 + dx)
+            k.rot(body, t0, 0, 0, 0)
+            k.rot(body, t0 + 0.15, 0, -8 * s, 0)
+            # 덜덜 떨기
+            tt, n = t0 + 0.25, 0
+            while tt < t0 + d:
+                k.rot(arm, tt, -35, (-75 + (4 if n % 2 else -4)) * s, 0)
+                tt += 0.12
+                n += 1
+            k.rot(arm, t0 + d, -35, -75 * s, 0)
+        elif do == "shake":  # 무서워서 덜덜
+            t0, d = ac["t"], ac.get("d", 1.0)
+            tt, n = t0, 0
+            while tt < t0 + d:
+                k.rot(body, tt, 0, 3 if n % 2 else -3, 0)
+                tt += 0.08
+                n += 1
+            k.rot(body, t0 + d, 0, 0, 0)
         elif do == "turn":
             k.rot(root, ac["t"], None, None, math.degrees(root.rotation_euler[2]))
             k.rot(root, ac["t"] + 0.25, None, None, ac["rot"])
@@ -232,6 +259,22 @@ def main():
     rnd = random.Random(spec.get("seed", 0))
     for a in spec["actors"]:
         animate_actor(k, a, dur, rnd)
+    for g in spec.get("ghosts", []):  # 튀어나오는 귀신: t까지 숨어 있다가 쑥
+        gr = sets.ghost(g["x"], g.get("y", -3.6), 0)
+        t0 = g["t"]
+        gs = g.get("scale", 1.0)
+        k.scale(gr, 0, 0.01, 0.01, 0.01)
+        k.scale(gr, t0, 0.01, 0.01, 0.01)
+        k.scale(gr, t0 + 0.15, 1.2 * gs, 1.2 * gs, 1.25 * gs)
+        k.scale(gr, t0 + 0.3, gs, gs, gs)
+        k.loc(gr, t0, z=-1.0)
+        k.loc(gr, t0 + 0.15, z=0.25)
+        tt, n = t0 + 0.3, 0
+        while tt < dur:
+            k.loc(gr, tt, z=0.25 + (0.08 if n % 2 else 0))
+            k.rot(gr, tt, 0, 6 if n % 2 else -6, 0)
+            tt += 0.35
+            n += 1
     # 부드럽게 (베지어 기본) — 걷기만 너무 흐물하지 않도록 그대로 둔다
     sc.render.filepath = str(out / "f")
     sc.render.image_settings.file_format = "PNG"
