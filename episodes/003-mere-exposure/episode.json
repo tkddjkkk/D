@@ -10,12 +10,8 @@
       "subtitle": "학원 끝난 밤, 처음 본 윤재",
       "min_duration": 4.5,
       "scene3d": {
-        "set": "hongdae",
-        "set_args": {
-          "seed": 1,
-          "sign_set": 1,
-          "tower_x": 0.6
-        },
+        "set": "academy",
+        "set_args": {},
         "camera": {
           "pos": [
             0,
@@ -71,12 +67,8 @@
       "subtitle": "솔직히, 내 취향 아님",
       "min_duration": 4.0,
       "scene3d": {
-        "set": "hongdae",
-        "set_args": {
-          "seed": 1,
-          "sign_set": 1,
-          "tower_x": 0.6
-        },
+        "set": "academy",
+        "set_args": {},
         "camera": {
           "pos": [
             0,
@@ -138,12 +130,8 @@
       "subtitle": "다음 날, 같은 횡단보도",
       "min_duration": 4.0,
       "scene3d": {
-        "set": "hongdae",
-        "set_args": {
-          "seed": 2,
-          "sign_set": 0,
-          "tower_x": -0.4
-        },
+        "set": "crosswalk",
+        "set_args": {},
         "camera": {
           "pos": [
             0,
@@ -198,12 +186,8 @@
       "subtitle": "그다음 날, 편의점",
       "min_duration": 3.6,
       "scene3d": {
-        "set": "hongdae",
-        "set_args": {
-          "seed": 3,
-          "sign_set": 1,
-          "tower_x": 0.6
-        },
+        "set": "convenience",
+        "set_args": {},
         "camera": {
           "pos": [
             0,
@@ -264,12 +248,8 @@
       "subtitle": "또 그다음 날, 버스 정류장",
       "min_duration": 3.8,
       "scene3d": {
-        "set": "hongdae",
-        "set_args": {
-          "seed": 4,
-          "sign_set": 0,
-          "tower_x": -0.4
-        },
+        "set": "busstop_night",
+        "set_args": {},
         "camera": {
           "pos": [
             0,
@@ -335,11 +315,9 @@
       "subtitle": "윤재가 안 보이는 날",
       "min_duration": 5.5,
       "scene3d": {
-        "set": "hongdae",
+        "set": "busstop_night",
         "set_args": {
-          "seed": 1,
-          "sign_set": 1,
-          "tower_x": 0.6
+          "seed": 6
         },
         "camera": {
           "pos": [
@@ -398,11 +376,9 @@
       "subtitle": "다시 나타난 윤재",
       "min_duration": 5.5,
       "scene3d": {
-        "set": "hongdae",
+        "set": "busstop_night",
         "set_args": {
-          "seed": 1,
-          "sign_set": 1,
-          "tower_x": 0.6
+          "seed": 6
         },
         "camera": {
           "pos": [
@@ -543,7 +519,7 @@
       "scene3d": {
         "set": "hongdae",
         "set_args": {
-          "seed": 3,
+          "seed": 1,
           "sign_set": 1,
           "tower_x": 0.6
         },
