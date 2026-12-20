@@ -1,0 +1,636 @@
+{
+  "id": "006-spotlight",
+  "series_label": "오늘의 심리 #6",
+  "title_top": "다들 나만 보는 줄 알았는데,\n아무도 몰랐다고?",
+  "style_prompt": "",
+  "character_prompt": "All students wear the same school uniform.",
+  "card": {
+    "enabled": false,
+    "term_ko": "스포트라이트 효과",
+    "term_en": "Spotlight Effect",
+    "summary": "",
+    "source": "Gilovich et al. (2000)",
+    "duration": 3
+  },
+  "upload": {
+    "title": "다들 나만 보는 줄 알았는데, 아무도 몰랐다고? #스포트라이트효과 #심리학",
+    "caption": "나만 신경 쓰였던 거였어…? 🔦\n\n내가 제일 신경 쓰였던 순간 댓글로 알려줘 👇\n궁금한 심리 현상을 댓글로 남기면 영상으로 만들어 드려요!",
+    "hashtags": [
+      "#스포트라이트효과",
+      "#심리학",
+      "#심리학용어",
+      "#오늘의심리",
+      "#설렘",
+      "#짝사랑",
+      "#학교생활",
+      "#릴스"
+    ],
+    "source": "Gilovich, T., Medvec, V. H., & Savitsky, K. (2000). The spotlight effect in social judgment. Journal of Personality and Social Psychology, 78(2), 211–222."
+  },
+  "subtitle_y": 0.86,
+  "scenes": [
+    {
+      "narration": "늦잠 잔 아침, 서아의 앞머리가 완전히 망했어요.",
+      "subtitle": "늦잠 잔 아침, 앞머리 대참사",
+      "min_duration": 4.5,
+      "image_prompt": "늦잠 잔 아침, 앞머리 대참사",
+      "scene3d": {
+        "set": "room_night",
+        "set_args": {
+          "morning": true
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": 0,
+            "rot": 0,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.4,
+                "turn": 35
+              },
+              {
+                "do": "hop",
+                "t": 1.4,
+                "height": 0.35
+              },
+              {
+                "do": "cover",
+                "t": 2.1,
+                "d": 1.8
+              }
+            ],
+            "y": -4.6,
+            "messy": true
+          }
+        ]
+      }
+    },
+    {
+      "narration": "교실에 들어서자, 모두가 자기만 쳐다보는 것 같았죠.",
+      "subtitle": "모두 나만 보는 것 같아…",
+      "min_duration": 4.5,
+      "image_prompt": "모두 나만 보는 것 같아…",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": 0,
+            "rot": 0,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.1,
+                "t1": 1.6,
+                "from_x": -2.6
+              },
+              {
+                "do": "look",
+                "t": 1.8,
+                "turn": -35,
+                "nod": 10
+              },
+              {
+                "do": "look",
+                "t": 2.6,
+                "turn": 35,
+                "nod": 10
+              },
+              {
+                "do": "shake",
+                "t": 3.2,
+                "d": 1.0
+              }
+            ],
+            "y": -4.6,
+            "messy": true
+          }
+        ]
+      }
+    },
+    {
+      "narration": "하필 오늘, 윤재랑 짝꿍이 되는 날이었어요.",
+      "subtitle": "하필 오늘, 윤재랑 짝꿍",
+      "min_duration": 4.0,
+      "image_prompt": "하필 오늘, 윤재랑 짝꿍",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {
+          "seed": 3
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 1.7,
+                "height": 0.2
+              },
+              {
+                "do": "look",
+                "t": 2.2,
+                "turn": -30,
+                "nod": 10
+              }
+            ],
+            "y": -4.6,
+            "messy": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.2,
+                "t1": 1.4,
+                "from_x": 2.4
+              },
+              {
+                "do": "wave",
+                "t": 1.5,
+                "d": 0.8
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "서아는 하루 종일, 손으로 앞머리만 가렸어요.",
+      "subtitle": "하루 종일 앞머리만 꾹",
+      "min_duration": 4.0,
+      "image_prompt": "하루 종일 앞머리만 꾹",
+      "scene3d": {
+        "set": "classroom_day",
+        "set_args": {
+          "seed": 5
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "cover",
+                "t": 0.3,
+                "d": 3.2
+              },
+              {
+                "do": "shake",
+                "t": 1.0,
+                "d": 1.5
+              }
+            ],
+            "y": -4.6,
+            "messy": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.8,
+                "turn": 25
+              },
+              {
+                "do": "look",
+                "t": 2.6,
+                "turn": 0
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "결국 하굣길, 용기 내서 물었죠. “오늘 나 이상하지?”",
+      "subtitle": "“오늘 나 이상하지?”",
+      "min_duration": 4.5,
+      "image_prompt": "“오늘 나 이상하지?”",
+      "scene3d": {
+        "set": "crosswalk",
+        "set_args": {},
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.1,
+                "t1": 1.2,
+                "from_x": -2.4
+              },
+              {
+                "do": "look",
+                "t": 1.5,
+                "turn": 20,
+                "nod": 12
+              },
+              {
+                "do": "cover",
+                "t": 2.0,
+                "d": 1.6
+              }
+            ],
+            "y": -4.6,
+            "messy": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "walk",
+                "t0": 0.2,
+                "t1": 1.4,
+                "from_x": -1.4
+              },
+              {
+                "do": "turn",
+                "t": 1.4,
+                "rot": -20
+              }
+            ],
+            "y": -4.6
+          }
+        ]
+      }
+    },
+    {
+      "narration": "윤재는 고개를 갸웃했어요. “응? 뭐가? 오늘도 예쁜데.”",
+      "subtitle": "“응? 오늘도 예쁜데.”",
+      "min_duration": 5.0,
+      "image_prompt": "“응? 오늘도 예쁜데.”",
+      "scene3d": {
+        "set": "crosswalk",
+        "set_args": {
+          "seed": 7
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "samples": 6,
+        "flat": false,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "hop",
+                "t": 2.4,
+                "height": 0.2
+              },
+              {
+                "do": "blush",
+                "t": 2.6
+              },
+              {
+                "do": "cheeks",
+                "t": 2.8
+              },
+              {
+                "do": "smile",
+                "t": 3.0
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true,
+            "messy": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.3,
+                "tilt": -18
+              },
+              {
+                "do": "look",
+                "t": 1.4,
+                "tilt": 0
+              },
+              {
+                "do": "smile",
+                "t": 1.5
+              },
+              {
+                "do": "bangs",
+                "t": 1.8
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "narration": "여러분도, 이런 경험 있죠?",
+      "subtitle": "여러분도 이런 경험 있죠?",
+      "min_duration": 4.5,
+      "image_prompt": "여러분도 이런 경험 있죠?",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 3,
+          "sign_set": 1,
+          "tower_x": -0.4
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.72,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "cheeks",
+                "t": 1.2
+              },
+              {
+                "do": "smile",
+                "t": 1.2
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.15,
+            "blush": true
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.32,
+            "rot": -10,
+            "actions": [
+              {
+                "do": "bangs",
+                "t": 0.8
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              }
+            ],
+            "y": -4.6,
+            "scale": 1.3
+          }
+        ],
+        "flat": false,
+        "samples": 6
+      }
+    },
+    {
+      "narration": "한 연구에서, 민망한 티셔츠를 입은 사람은 절반이 알아챌 거라 생각했지만, 실제로는 네 명 중 한 명뿐이었대요.",
+      "subtitle": "예상 절반, 실제는 4명 중 1명",
+      "min_duration": 5.5,
+      "image_prompt": "예상 절반, 실제는 4명 중 1명",
+      "scene3d": {
+        "set": "hongdae",
+        "set_args": {
+          "seed": 4,
+          "sign_set": 0,
+          "tower_x": 0.6
+        },
+        "camera": {
+          "pos": [
+            0,
+            -7.5,
+            1.1
+          ],
+          "target": [
+            0,
+            5,
+            2.2
+          ],
+          "lens": 24
+        }
+      },
+      "animate": {
+        "fps": 12,
+        "res": 0.45,
+        "actors": [
+          {
+            "kind": "seoa",
+            "x": -0.5,
+            "rot": 20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.5,
+                "turn": 20
+              },
+              {
+                "do": "nod",
+                "t": 1.4,
+                "n": 2
+              }
+            ],
+            "y": -4.6
+          },
+          {
+            "kind": "yunjae",
+            "x": 0.5,
+            "rot": -20,
+            "actions": [
+              {
+                "do": "look",
+                "t": 0.6,
+                "turn": -20
+              },
+              {
+                "do": "smile",
+                "t": 1.0
+              },
+              {
+                "do": "nod",
+                "t": 2.6,
+                "n": 1
+              }
+            ],
+            "y": -4.6
+          }
+        ],
+        "flat": false,
+        "samples": 6
+      }
+    },
+    {
+      "narration": "이렇게 남들이 나를 실제보다 더 주목한다고 느끼는 것을, 스포트라이트 효과라고 해요.",
+      "subtitle": "",
+      "image_prompt": "chalkboard",
+      "min_duration": 6.0,
+      "scene3d": {
+        "set": "chalkboard",
+        "camera": {
+          "pos": [
+            0,
+            -2.5,
+            1.7
+          ],
+          "target": [
+            0,
+            0.18,
+            1.72
+          ],
+          "lens": 32,
+          "fstop": 2.4
+        }
+      },
+      "board": {
+        "title_ko": "스포트라이트 효과",
+        "title_en": "Spotlight Effect",
+        "lines": [
+          "남들이 나를 실제보다",
+          "더 주목한다고 느끼는 현상"
+        ],
+        "source": "Gilovich et al., 2000"
+      }
+    }
+  ]
+}

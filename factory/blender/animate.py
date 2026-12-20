@@ -64,7 +64,7 @@ class K:
 def animate_actor(k, a, dur, rnd):
     root = kit.character(a["kind"], (a.get("x", 0), a.get("y", 0), 0), math.radians(a.get("rot", 0)), rig=True,
                          **{key: a[key] for key in ("pose", "head_turn", "head_tilt", "look_down", "blush", "expression",
-                                                    "bangs_lift") if key in a})
+                                                    "bangs_lift", "messy") if key in a})
     bs = a.get("scale", 1.0)
     root.scale = (bs, bs, bs)
     body = joint(root, "body")
@@ -170,6 +170,17 @@ def animate_actor(k, a, dur, rnd):
                     k.rot(o, t0 + 0.35, -70, math.degrees(o.rotation_euler[1]), 0)
             # 바람에 살랑: 고개 살짝
             k.rot(neck, t0 + 0.35, base_neck[0] - 6, base_neck[1] + 4, base_neck[2])
+        elif do == "cover":  # 두 손으로 앞머리(이마) 가리기
+            t0, d = ac["t"], ac.get("d", 2.0)
+            for arm, s in ((armL, -1), (armR, 1)):
+                k.rot(arm, t0, 0, -6 * s, 0)
+                k.rot(arm, t0 + 0.25, -156, 30 * s, 0)
+                k.rot(arm, t0 + d, -156, 30 * s, 0)
+                k.rot(arm, t0 + d + 0.25, 0, -6 * s, 0)
+            k.rot(neck, t0, *base_neck)
+            k.rot(neck, t0 + 0.25, base_neck[0] + 20, base_neck[1], base_neck[2])
+            k.rot(neck, t0 + d, base_neck[0] + 20, base_neck[1], base_neck[2])
+            k.rot(neck, t0 + d + 0.25, *base_neck)
         elif do == "grab":  # 옆 사람 팔을 꽉 붙잡기: 팔을 뻗고 몸을 살짝 기울여 다가감
             t0, d = ac["t"], ac.get("d", 2.0)
             arm = armR if ac.get("side", "R") == "R" else armL

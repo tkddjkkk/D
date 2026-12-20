@@ -129,7 +129,7 @@ SKIN = "#E8C3A0"
 
 
 def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0.0, head_turn=0.0,
-              look_down=0.0, bangs_lift=0.0, blush=False, expression="neutral", eyes_closed=False, rig=False):
+              look_down=0.0, bangs_lift=0.0, blush=False, expression="neutral", eyes_closed=False, rig=False, messy=False):
     """kind: yunjae(덥수룩 앞머리, 크림 니트) / seoa(단발, 남색 블레이저) / extra(회색 옷) / franklin, rival(18세기 신사)
     pose: "다리+팔"  다리 = stand / sit / walk / lie,  팔 = down / forward / desk / hug / shake
     bangs_lift: 0=눈을 덮은 앞머리, 1=바람에 넘어가 눈이 드러남
@@ -254,6 +254,13 @@ def character(kind="yunjae", loc=(0, 0, 0), rot_z=0.0, pose="stand", head_tilt=0
         for sx in (-1, 1):
             sphere((0.36 * sx, -0.02, hz - 0.22), (0.075, 0.1, 0.42), hair, neck, f"hair_side{sx}")
         sphere((0, 0.0, hz + 0.18), (hr * 1.04, hr * 0.97, hr * 0.74), hair, neck, "front_mass")
+        if messy:  # 자고 일어나 뻗친 머리: 양옆으로 뻗친 삐침 + 정수리 바보털 (납작한 타원을 기울여 붙임)
+            for loc, sc_, rot in (((-0.44, -0.05, hz + 0.12), (0.045, 0.07, 0.16), (0, -55, 0)),
+                                  ((0.44, -0.05, hz + 0.1), (0.045, 0.07, 0.16), (0, 60, 0)),
+                                  ((-0.36, -0.12, hz + 0.32), (0.04, 0.06, 0.13), (0, -35, 0)),
+                                  ((0.02, -0.05, hz + 0.52), (0.035, 0.05, 0.15), (-20, 15, 0))):
+                o = sphere(loc, sc_, hair, neck, "messy_strand")
+                o.rotation_euler = tuple(math.radians(v) for v in rot)
     elif kind == "extra_girl":  # 묶은 머리
         sphere((0, 0.07, hz + 0.08), (hr * 1.07, hr * 1.0, hr * 0.95), hair, neck, "hair_cap")
         sphere((0, 0.0, hz + 0.17), (hr * 1.04, hr * 0.97, hr * 0.75), hair, neck, "front_mass")

@@ -790,15 +790,21 @@ def bus_stop_night(seed=5, bus=False):
     _shop_row(8, seed + 2)
 
 
-def room_night(seed=7):
-    """서아 방 (밤): 창밖 달과 도시 불빛, 침대, 책상 스탠드, 전구 줄."""
+def room_night(seed=7, morning=False):
+    """서아 방 (밤): 창밖 달과 도시 불빛, 침대, 책상 스탠드, 전구 줄. morning=True면 아침 햇살."""
     box((0, 0, -0.05), (20, 20, 0.1), mat("rfloor", srgb("#C9A27E"), 0.8), 0, name="floor")
     box((0, -1.9, 5.0), (14, 0.2, 10.0), mat("rwall", srgb("#C7BCE0"), 0.9), 0, name="backwall")
     box((0, -2.02, 3.0), (2.6, 0.06, 2.0), mat("rframe", srgb("#F2EEE8"), 0.6), 0.01, name="winframe")
-    box((0, -2.06, 3.0), (2.4, 0.04, 1.8), mat("rsky", srgb("#1F2552"), 0.9), 0, name="winsky")
-    sphere((0.6, -2.1, 3.4), (0.22, 0.03, 0.22), mat("moon", (1, 0.97, 0.85), 0.5, emit=(1, 0.95, 0.8), emit_strength=3), name="moon")
+    if morning:
+        box((0, -2.06, 3.0), (2.4, 0.04, 1.8), mat("rskyday", srgb("#9BD6F5"), 0.5, emit=(0.75, 0.9, 1), emit_strength=1.2), 0, name="winsky")
+        sphere((0.6, -2.1, 3.4), (0.26, 0.03, 0.26), mat("sun", (1, 0.95, 0.7), 0.5, emit=(1, 0.92, 0.6), emit_strength=6), name="sun")
+        box((1.6, -2.0, 1.9), (0.7, 0.05, 1.5), mat("mirrorframe", srgb("#F2D6E0"), 0.5), 0.03, name="mirror_frame")
+        box((1.6, -2.04, 1.9), (0.56, 0.02, 1.34), mat("mirror", srgb("#CFE3EE"), 0.05, 0.9), 0, name="mirror")
+    else:
+        box((0, -2.06, 3.0), (2.4, 0.04, 1.8), mat("rsky", srgb("#1F2552"), 0.9), 0, name="winsky")
+        sphere((0.6, -2.1, 3.4), (0.22, 0.03, 0.22), mat("moon", (1, 0.97, 0.85), 0.5, emit=(1, 0.95, 0.8), emit_strength=3), name="moon")
     rnd = random.Random(seed)
-    for _ in range(26):
+    for _ in range(26 if not morning else 0):
         c = rnd.choice([(1, 0.8, 0.5), (1, 0.45, 0.7), (0.4, 0.85, 1)])
         box((rnd.uniform(-1.1, 1.1), -2.09, rnd.uniform(2.2, 2.9)), (0.06, 0.01, 0.05),
             mat("rdot%d" % int(c[1] * 10), c, 0.3, emit=c, emit_strength=4), 0, name="citydot")
@@ -817,6 +823,11 @@ def room_night(seed=7):
     string_lights(-3.5, 3.5, -1.98, 4.4, n=12)
     for px, pc in ((-1.7, "#F4D06F"), (1.6, "#9BD3C0")):
         box((px, -1.98, 3.1), (0.55, 0.02, 0.75), mat("poster" + pc, srgb(pc), 0.8), 0.005, name="poster")
+    if morning:
+        kit.world((0.85, 0.88, 0.95), 0.8)
+        kit.area((0, -7, 4), (0, -2, 1.2), 520, 6, (1.0, 0.95, 0.85))
+        kit.area((0, -1.5, 3.0), (0, -1, 0.3), 150, 2.4, (1.0, 0.92, 0.75))
+        return
     kit.world((0.08, 0.08, 0.2), 0.35)
     kit.area((0, -7, 4), (0, -2, 1.2), 200, 6, (0.75, 0.78, 1.0))
     kit.point((2.4, -3.0, 1.6), 120, (1.0, 0.68, 0.38), 0.25)
