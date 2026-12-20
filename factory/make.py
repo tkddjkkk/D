@@ -26,7 +26,7 @@ import anim
 import stickers as stk
 
 ROOT = Path(__file__).resolve().parent
-FONT_BOLD = str(ROOT / "assets/fonts/BlackHanSans-Regular.ttf")
+FONT_BOLD = str(ROOT / "assets/fonts/NotoSansKR-Black.ttf")  # 자모 사이 간격이 넓어 테두리가 깔끔함 (Black Han Sans는 획이 붙어 테두리가 뭉개짐)
 FONT_HAND = str(ROOT / "assets/fonts/NanumPenScript-Regular.ttf")
 W, H, FPS = 1080, 1920, 30
 BLENDER_PY = Path(os.environ.get("BLENDER_PY", "/home/user/.venv-blender/bin/python"))
@@ -241,11 +241,11 @@ def overlay(ep, subtitle):
     shade.putalpha(grad.resize((W, 560)))
     img.alpha_composite(shade)
     # 글자: 얇은 테두리 + 부드러운 그림자 (두꺼운 테두리는 ㅇ·ㅁ 속 빈 공간을 메워 글자가 뭉개짐)
-    texts = [(ep["title_top"], 150, FONT_BOLD, 96, "white", (20, 20, 20)),
+    texts = [(ep["title_top"], 150, FONT_BOLD, 88, "white", (20, 20, 20)),
              (ep["series_label"], None, FONT_HAND, 84, (255, 205, 60), (60, 40, 0))]
     if subtitle:
         n = subtitle.count("\n") + 1
-        texts.append((subtitle, int(H * ep.get("subtitle_y", 0.70)) - (n - 1) * 50, FONT_BOLD, 88, "white", (20, 20, 20)))
+        texts.append((subtitle, int(H * ep.get("subtitle_y", 0.70)) - (n - 1) * 50, FONT_BOLD, 80, "white", (20, 20, 20)))
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd, d = ImageDraw.Draw(shadow), ImageDraw.Draw(img)
     y_after = 150
