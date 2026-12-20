@@ -832,7 +832,7 @@ def classroom_day(seed=8):
     for wx in (2.0, 3.6):
         box((wx, -1.74, 3.0), (1.3, 0.05, 1.6), mat("cwframe", srgb("#FFFFFF"), 0.6), 0.01, name="winframe")
         box((wx, -1.77, 3.0), (1.15, 0.03, 1.45), mat("csky", srgb("#8FD0F2"), 0.5, emit=(0.7, 0.9, 1), emit_strength=0.5), 0, name="sky")
-    clock(0.9, -1.74, 4.1, 0.28)
+    clock(0.9, -1.74, 3.25, 0.26)
     for dx in (-3.2, -1.6, 1.6, 3.2):
         box((dx, -2.8, 0.72), (1.1, 0.7, 0.06), mat("cdesk", srgb("#D9B98E"), 0.6), 0.01, name="desk")
         box((dx, -2.8, 0.36), (1.0, 0.6, 0.7), mat("cdeskleg", srgb("#7D8A99"), 0.6), 0.02, name="desk_base")
