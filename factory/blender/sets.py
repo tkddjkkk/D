@@ -711,7 +711,7 @@ def academy_street(seed=2):
     for row in range(4):
         for col in range(4):
             _win(-3.0 + col * 0.95, 1.5, 2.0 + row * 1.1, 0.6, 0.7, (1.0, 0.95, 0.75), 0.8)
-    sign_board(-1.6, 1.44, 5.6, 3.0, 0.6, "cyan", "수학학원", bg="#1E2340")
+    sign_board(-1.6, 1.44, 4.75, 3.0, 0.6, "cyan", "수학학원", bg="#1E2340")
     sign_board(-1.6, 1.44, 1.25, 3.6, 0.55, "pink", "영어학원 · 독서실", bg="#3A1E30")
     box((-1.6, 1.44, 0.45), (1.4, 0.05, 0.9), mat("door", srgb("#F6E6C8"), 0.6), 0, name="door")
     _bldg(3.2, 0.2, 2.6, 4.0, "#7CCFB8")
