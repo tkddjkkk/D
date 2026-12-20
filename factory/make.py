@@ -20,7 +20,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
 import anim
 import stickers as stk
@@ -193,8 +193,41 @@ def draw_centered(draw, text, y, fnt, fill, stroke, stroke_fill=(20, 20, 20), sp
     line_h = fnt.size + spacing
     for i, line in enumerate(lines):
         x = (W - widths[i]) / 2
-        draw.text((x, y + i * line_h), line, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+        outlined_text(draw._image, (x, y + i * line_h), line, fnt, fill, stroke, stroke_fill)
     return y + len(lines) * line_h
+
+
+def _paint(im, color, mask):
+    color = ImageColor.getrgb(color) if isinstance(color, str) else tuple(color)
+    if im.mode == "RGBA":
+        layer = Image.new("RGBA", im.size, color[:3] + (255,))
+        layer.putalpha(mask)
+        im.alpha_composite(layer)
+    else:
+        im.paste(color[:3], mask=mask)
+
+
+def outlined_text(im, xy, text, fnt, fill, stroke, stroke_fill):
+    """테두리 글자. FreeType 테두리(stroke_width)는 획이 겹친 글자에서 'ㅇ' 같은 부분의 테두리를 빠뜨리거나
+    안쪽에 선을 그어서, 글자 모양 마스크를 직접 부풀려(팽창) 테두리를 만든다. 모든 글자에 똑같이 둘러진다."""
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).text(xy, text, font=fnt, fill=255)
+    if stroke:
+        box = m.getbbox()
+        if box:
+            pad = stroke + 3
+            x0, y0 = max(0, box[0] - pad), max(0, box[1] - pad)
+            x1, y1 = min(im.size[0], box[2] + pad), min(im.size[1], box[3] + pad)
+            crop = m.crop((x0, y0, x1, y1))
+            # 둥근 팽창: 3x3 최대값 필터를 stroke번 반복(모서리 깎기 위해 마지막에 살짝 블러)
+            dil = crop
+            for _ in range(stroke):
+                dil = dil.filter(ImageFilter.MaxFilter(3))
+            dil = dil.filter(ImageFilter.GaussianBlur(0.8))
+            sm = Image.new("L", im.size, 0)
+            sm.paste(dil, (x0, y0))
+            _paint(im, stroke_fill, sm)
+    _paint(im, fill, m)
 
 
 def overlay(ep, subtitle):
