@@ -4,14 +4,14 @@
 html,body{margin:0;background:#000;overflow:hidden}
 #stage{position:relative;width:720px;height:1280px;overflow:hidden;font-family:'Noto Sans CJK KR','Noto Sans KR',sans-serif}
 canvas{display:block}
-#chip{position:absolute;left:0;right:0;top:196px;text-align:center}
+#chip{z-index:3;position:absolute;left:0;right:0;top:196px;text-align:center}
 #chip span{display:inline-block;padding:7px 20px;border-radius:999px;background:rgba(20,24,30,.55);color:#fff;font-weight:700;font-size:27px;letter-spacing:-.5px}
-#cap{position:absolute;left:30px;right:30px;top:870px;text-align:center;color:#fff;font-weight:900;font-size:60px;line-height:1.22;letter-spacing:-1.5px;
+#cap{z-index:3;position:absolute;left:30px;right:30px;top:870px;text-align:center;color:#fff;font-weight:900;font-size:60px;line-height:1.22;letter-spacing:-1.5px;
  -webkit-text-stroke:11px #14181e;paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 #cap .hl{color:#ffd23f}
-#tint{position:absolute;inset:0;pointer-events:none}
-#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 50%,rgba(4,6,12,.5) 100%);pointer-events:none}
-#dip{position:absolute;inset:0;background:#0b0d14;opacity:0;pointer-events:none}
+#tint{z-index:2;position:absolute;inset:0;pointer-events:none}
+#vig{z-index:2;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 50%,rgba(4,6,12,.5) 100%);pointer-events:none}
+#dip{z-index:4;position:absolute;inset:0;background:#0b0d14;opacity:0;pointer-events:none}
 </style></head>
 <body>
 <div id="stage"><div id="c"></div><div id="tint"></div><div id="vig"></div><div id="chip"><span id="chipt"></span></div><div id="cap"></div><div id="dip"></div></div>
@@ -428,27 +428,38 @@ const chip=document.getElementById('chipt'),capEl=document.getElementById('cap')
 const built=[];
 let lastChip=null;
 function esc(t,hl){return hl&&t.includes(hl)?t.replace(hl,'<span class="hl">'+hl+'</span>'):t}
-window.frame=t=>{
-  const B=DATA.bounds;let i=0;while(i<SC.length-1&&t>=B[i+1])i++;
-  const lt=t-B[i],dur=B[i+1]-B[i],p=lt/dur;
-  if(!built[i])built[i]=SC[i]();
-  const S=built[i];S.z=(S.z??1.7)*1.4;
+
+const r2=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r2.setPixelRatio(1);r2.setSize(W,H);
+const c2=r2.domElement;c2.style.cssText='position:absolute;left:0;top:0;opacity:0;pointer-events:none';
+document.getElementById('c').style.position='absolute';document.getElementById('stage').appendChild(c2);
+c2.style.zIndex=1;
+const BASEZ=SC.map(()=>null);
+function draw(rend,i,t){
+  const B=DATA.bounds;const lt=Math.max(0,t-B[i]),dur=B[i+1]-B[i],p=Math.min(1,lt/dur);
+  if(!built[i]){built[i]=SC[i]();built[i].bz=(built[i].z??1.7)*1.12}
+  const S=built[i];
   S.s.userData.chars.forEach(c=>idle(c,t));
   S.u&&S.u(lt,p);
-  const e=p*p*(3-2*p),[f,to,lf,lto]=S.cam;
+  const e=p,[f,to,lf,lto]=S.cam;
   const L=(a,b)=>a+(b-a)*e;
   const P=new THREE.Vector3(),Lk=new THREE.Vector3();
   if(S.track){const x=S.track(lt);P.set(f[0]+x+(to[0]-f[0])*e*.5,L(f[1],to[1]),L(f[2],to[2]));Lk.set(f[0]+x,L(lf[1],lto[1]),0)}
   else if(S.follow){const z=S.follow(lt);P.set(L(f[0],to[0]),L(f[1],to[1]),L(f[2],to[2])+z);Lk.set(L(lf[0],lto[0]),L(lf[1],lto[1]),L(lf[2],lto[2])+z*0.9)}
   else{P.set(L(f[0],to[0]),L(f[1],to[1]),L(f[2],to[2]));Lk.set(L(lf[0],lto[0]),L(lf[1],lto[1]),L(lf[2],lto[2]))}
-  const Z=S.z??1.7;P.sub(Lk).multiplyScalar(Z).add(Lk);Lk.y-=(S.sh??.04)*P.distanceTo(Lk);
+  P.sub(Lk).multiplyScalar(S.bz).add(Lk);Lk.y-=(S.sh??.04)*P.distanceTo(Lk);
   cam.position.copy(P);cam.lookAt(Lk);
-  renderer.render(S.s,cam);
-  const gr=0;
-  const cv=renderer.domElement;cv.style.filter=`saturate(${(1-.4*gr).toFixed(3)}) brightness(${(1-.2*gr).toFixed(3)}) contrast(${(1+.1*gr).toFixed(3)})`;
-  tintEl.style.background=S.tint||'rgba(0,0,0,0)';tintEl.style.opacity=1;
+  rend.render(S.s,cam);
+  return S;
+}
+window.frame=t=>{
+  const B=DATA.bounds;let i=0;while(i<SC.length-1&&t>=B[i+1])i++;
+  const lt=t-B[i],dur=B[i+1]-B[i];
+  const S=draw(renderer,i,t);
+  const X=.35;let fo=0;
+  if(i<SC.length-1&&dur-lt<X){fo=1-(dur-lt)/X;fo=fo*fo*(3-2*fo);draw(r2,i+1,B[i+1]+.001)}
+  c2.style.opacity=fo;
+  tintEl.style.background=S.tint||'rgba(0,0,0,0)';tintEl.style.opacity=1-fo;
   vigEl.style.opacity=.6;
-  // subtitles
   const sen=DATA.sentences[i];
   chip.textContent=sen.label;
   let html='';
@@ -458,9 +469,7 @@ window.frame=t=>{
     if(!html&&t>=acc)html=esc(sen.chunks[sen.chunks.length-1],sen.hl);
   }
   capEl.innerHTML=html;
-  let o=0;const d1=Math.min(lt,dur-lt);if(i>0&&lt<.22)o=Math.max(o,1-lt/.22);if(i<SC.length-1&&dur-lt<.22)o=Math.max(o,1-(dur-lt)/.22);
-  if(i===0&&t<.5)o=Math.max(o,1-t/.5);
-  if(t>DATA.total-1.2)o=Math.max(o,(t-(DATA.total-1.2))/1.2);
+  let o=0;if(t<.5)o=1-t/.5;if(t>DATA.total-1.0)o=Math.max(o,(t-(DATA.total-1.0))/1.0);
   dip.style.opacity=o;
   return true;
 };
