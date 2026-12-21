@@ -267,9 +267,9 @@ function ui(pill,cap,big='',capOp=1){const t=window._t;if(cap!==lastCap){lastCap
  const ca=t-capStart,pa=t-pillStart;capEl.style.transform=`scale(${1+.22*(1-ease(clamp(ca/.2)))})`;capOp*=ease(clamp(ca/.1));pillEl.style.transform=`translateX(-50%) translateY(${(1-ease(clamp(pa/.25)))*-14}px)`;pillEl.style.opacity=ease(clamp(pa/.2));
  pillEl.textContent=pill;pillEl.style.display=pill?'block':'none';capEl.innerHTML=cap;capEl.style.opacity=capOp;bigEl.innerHTML=big}
 
-window.T=[0,3,8,14,20,25,30];
+window.T=[0,3,8,14,20,25,30];window.SP=[0,.45,.5,.45];
 window.renderAt=function(t){window._t=t;
- const T=window.T;let s=0;while(s<5&&t>=T[s+1])s++;const lt=t-T[s],d=T[s+1]-T[s],u=lt/d;
+ const T=window.T,SP=window.SP;let s=0;while(s<5&&t>=T[s+1])s++;const lt=t-T[s],d=T[s+1]-T[s],u=lt/d;
  hero.visible=devil.visible=true;trickHand.visible=devilHand.visible=false;trickHand.rotation.set(0,0,0);devilHand.rotation.set(0,0,0);
  for(const st of stars)st.visible=false;for(const dr of drops)dr.visible=false;
  for(const g of glasses){g.position.copy(g.userData.home);g.visible=true;g.rotation.set(0,0,0)}
@@ -293,23 +293,23 @@ window.renderAt=function(t){window._t=t;
   const w=ease(clamp(lt/(d*.8)));hero.position.set(-.35*(1-w),0,lerp(5.5,1.75,w));pose(hero,t,{walk:w<1?1:0});
   pose(devil,t,{wave:ease(clamp((lt-.5)/.5)),smirk:.35,happy:.2});
   camPath(V(1.4,4.9,11.5),V(.9,3.7,8.4),V(0,1.2,-2),V(0,1.45,-1.6),u);
-  if(lt>d*.45){const k=ease(clamp((lt-d*.45)/(d*.45)));const p=cam.position.clone().lerp(V(.25,1.9,1.45),k);hero.visible=k<.4;look(p,V(0,1.45,-1.75).lerp(V(0,1.62,-1.75),k));}
-  ui("지옥의 바 '판데모니움'",lt<d*.45?'여기는 <b>지옥의 바</b>':'오늘의 상대는 <b>술의 악마</b>');
+  if(lt>d*SP[1]){const k=ease(clamp((lt-d*SP[1])/(d*SP[1])));const p=cam.position.clone().lerp(V(.25,1.9,1.45),k);hero.visible=k<.4;look(p,V(0,1.45,-1.75).lerp(V(0,1.62,-1.75),k));}
+  ui("지옥의 바 '판데모니움'",lt<d*SP[1]?'여기는 <b>지옥의 바</b>':'오늘의 상대는 <b>술의 악마</b>');
  } else if(s===2){
   hero.visible=false;pose(devil,t,{smirk:.45});
   const a=lerp(-.45,.45,ease(u));const r=1.7;
   look(V(Math.sin(a)*r,1.5-u*.12,Math.cos(a)*r+.35),V(0,1.15,-.1));
   smokeOn(ease(clamp((lt-.4)/1)));
-  trickHand.visible=lt>d*.5;const hu=clamp((lt-d*.5)/(d*.5));
+  trickHand.visible=lt>d*SP[2];const hu=clamp((lt-d*SP[2])/(d*SP[2]));
   trickHand.rotation.set(0,0,-2.0);const gi=Math.floor(hu*5.99);const hp=glasses[[0,1,2,3,5,4][gi]].position;trickHand.position.set(hp.x,1.48+Math.sin(t*8)*.03,hp.z+.05);
-  ui('단 한 잔의 독주',lt<d*.5?'이 중 한 잔은 <b>치명적</b>':'번갈아 고르고, <b>마셔라</b>');
+  ui('단 한 잔의 독주',lt<d*SP[2]?'이 중 한 잔은 <b>치명적</b>':'번갈아 고르고, <b>마셔라</b>');
  } else if(s===3){
   smokeOn(.8);hero.visible=false;
-  if(lt<d*.45){const k=ease(clamp(lt/1));pose(devil,t,{smirk:k,glow:k});bloom.strength=.5+k*.4;
-   camPath(V(.45,1.85,2.1),V(.25,1.75,1.3),V(0,1.55,-1.75),V(0,1.58,-1.75),clamp(lt/(d*.45)));
+  if(lt<d*SP[3]){const k=ease(clamp(lt/1));pose(devil,t,{smirk:k,glow:k});bloom.strength=.5+k*.4;
+   camPath(V(.45,1.85,2.1),V(.25,1.75,1.3),V(0,1.55,-1.75),V(0,1.58,-1.75),clamp(lt/(d*SP[3])));
    ui('운만으론 못 이긴다','악마도 당신을 <b>속이려</b> 해요');
   } else {pose(devil,t,{smirk:.6,glow:.4});
-   const k=ease(clamp((lt-d*.5)/(d*.35)));const a=glasses[4],b=glasses[3];
+   const k=ease(clamp((lt-d*(SP[3]+.04))/(d*.35)));const a=glasses[4],b=glasses[3];
    const pa=a.userData.home,pb=b.userData.home;
    a.position.set(lerp(pa.x,pb.x,k),pa.y+Math.sin(k*Math.PI)*.15,lerp(pa.z,pb.z,k)+Math.sin(k*Math.PI)*.25);
    b.position.set(lerp(pb.x,pa.x,k),pb.y,lerp(pb.z,pa.z,k)-Math.sin(k*Math.PI)*.2);
