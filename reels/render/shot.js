@@ -7,6 +7,6 @@ const {chromium}=require('playwright');
  p.on('console',m=>console.log('console:',m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
  await p.goto('http://localhost:8765/index.html');await p.waitForFunction('window.ready',null,{timeout:60000});
  const times=process.argv.slice(2).map(Number);
- for(const t of times){await p.evaluate(t=>window.renderAt(t),t);await p.screenshot({path:`/tmp/claude-0/s/761811172509/scratchpad/s_${t}.png`})}
+ for(const t of times){await p.evaluate(t=>{window.renderAt(Math.max(0,t-1));window.renderAt(t)},t);await p.screenshot({path:`/tmp/claude-0/s/761811172509/scratchpad/s_${t}.png`})}
  await b.close();srv.kill();
 })();

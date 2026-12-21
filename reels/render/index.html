@@ -14,9 +14,10 @@ canvas{display:block}
 .cap b{color:#ffd84a;font-weight:inherit}
 #big{position:absolute;left:0;right:0;top:230px;text-align:center;color:#fff;font:66px P;-webkit-text-stroke:9px #2a0f1e;paint-order:stroke fill;line-height:1.12;letter-spacing:-2px}
 #big b{color:#ffd84a;font-weight:inherit}
+#big .card{display:inline-block;background:rgba(28,6,22,.72);border:2.5px solid rgba(255,127,176,.85);border-radius:28px;padding:18px 34px 14px;box-shadow:0 0 30px rgba(255,60,140,.55),inset 0 0 20px rgba(255,90,160,.25)}
 #big small{display:block;font-size:28px;-webkit-text-stroke:6px #2a0f1e;color:#ffc2da;letter-spacing:-.5px}
 </style></head><body>
-<div id="stage"><div id="vig"></div><div class="pill" id="pill"></div><div id="big"></div><div class="cap" id="cap"></div></div>
+<div id="stage"><div id="vig"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div><div class="pill" id="pill"></div><div id="big"></div><div class="cap" id="cap"></div></div>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -24,6 +25,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 const W=540,H=960;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(2);renderer.setSize(W,H);
@@ -34,6 +36,7 @@ const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(38,W/H,0.05,100);
 const composer=new EffectComposer(renderer);composer.setPixelRatio(2);composer.setSize(W,H);
 composer.addPass(new RenderPass(scene,cam));
+const bokeh=new BokehPass(scene,cam,{focus:3,aperture:.0025,maxblur:.006});composer.addPass(bokeh);
 const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),.5,.5,.93);composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -97,6 +100,9 @@ add(table,new THREE.CylinderGeometry(.14,.2,.85,20),M(0x5a2a16),0,.45,0);
 add(table,new THREE.CylinderGeometry(.6,.7,.08,32),M(0x5a2a16),0,.04,0);
 add(table,new THREE.CylinderGeometry(.06,.06,.22,16),M(0xfff1d8),.85,1.09,-.55);
 const tflame=add(table,sph(.045,12),new THREE.MeshBasicMaterial({color:0xffd070}),.85,1.25,-.55,false);tflame.scale.y=1.7;
+for(const x of [-1.7,1.7]){add(room,new THREE.CylinderGeometry(.012,.012,2.4,6),M(0x111111),x,4.9,-.6,false);
+ const sh=add(room,new THREE.ConeGeometry(.32,.3,32,1,true),M(0xd4a24a,{metalness:.7,roughness:.3,side:THREE.DoubleSide}),x,3.62,-.6,false);
+ add(room,sph(.1,16),new THREE.MeshBasicMaterial({color:0xfff0c0}),x,3.5,-.6,false);const pl=new THREE.PointLight(0xffc070,4,5);pl.position.set(x,3.3,-.6);scene.add(pl)}
 const tLight=new THREE.PointLight(0xffa050,3,3);tLight.position.set(.85,1.35,-.5);table.add(tLight);
 
 function makeGlass(liq){const g=new THREE.Group();
@@ -145,12 +151,14 @@ function chibi(o){
  const head=new THREE.Group();head.position.y=1.42;body.add(head);
  add(head,sph(.62,64),skin,0,0,0).scale.set(1.1,.97,1.02);
  for(const s of [-1,1])add(head,sph(.12,20),skin,s*.66,-.05,0).scale.set(.6,1,.8);
- const cap=add(head,new THREE.SphereGeometry(.665,64,32,0,Math.PI*2,0,Math.PI*.56),hm,0,.05,-.02);cap.scale.set(1.1,1.02,1.06);cap.rotation.x=-.28;
+ const cap=add(head,new THREE.SphereGeometry(.665,64,32,0,Math.PI*2,0,Math.PI*.5),hm,0,.05,-.03);cap.scale.set(1.1,1.02,1.06);cap.rotation.x=-.45;
  add(head,sph(.63,48),hm,0,-.04,-.14).scale.set(1.1,.97,.95);
- const tufts=o.tufts??7;
- for(let i=0;i<tufts;i++){const a=(i/(tufts-1)-.5)*2.1;const t=add(head,sph(.22,24),hm,Math.sin(a)*.6,.24-Math.abs(a)*.1,Math.cos(a)*.47);
-  t.scale.set(.9,1.45,.4);t.lookAt(t.position.clone().multiplyScalar(3));t.rotateZ(-a*.3);t.rotateX(-.25)}
- for(let i=0;i<10;i++){const a=Math.PI*.55+i/9*Math.PI*.9;const t=add(head,sph(.2,20),hm,Math.sin(a)*.6,-.24,Math.cos(a)*.5);t.scale.set(.85,1.15,.4);t.lookAt(t.position.clone().multiplyScalar(3))}
+ const strandG=(len,w)=>{const pts=[new THREE.Vector2(0,.04)];for(let k=0;k<=14;k++){const t=k/14;pts.push(new THREE.Vector2(Math.max(.003,w*Math.pow(1-t,.55)*Math.min(1,.7+t*3)),-t*len))}return new THREE.LatheGeometry(pts.reverse(),20)};
+ const strand=(a,y,r,len,w,tilt,twist,flat=.5)=>{const g=new THREE.Group();g.rotation.y=a;head.add(g);const m=add(g,strandG(len,w),hm,0,y,r);m.scale.z=flat;m.rotation.x=tilt;m.rotation.z=twist;return m};
+ const bn=o.bangN??11;
+ for(let i=0;i<bn;i++){const f=i/(bn-1)-.5;strand(f*2.15,.52-Math.abs(f)*.18,.5+Math.abs(f)*.06,.33+(1-Math.abs(f)*2)*.07+((i%2)*.04),.21,-.44,-f*.45,.45)}
+ for(const s of [-1,1]){strand(s*1.25,.38,.6,o.sideLen??.5,.2,-.12,s*.1);strand(s*1.45,.34,.62,(o.sideLen??.5)*.9,.2,-.05,s*.18)}
+ const bk=16;for(let i=0;i<bk;i++){const a=Math.PI*.42+i/(bk-1)*Math.PI*1.16;strand(a,.32,.62,o.backLen??.6,.24,-.3,0,.55)}
  if(o.ahoge){const c=new THREE.CatmullRomCurve3([V3(0,.6,0),V3(.03,.82,.05),V3(.16,.9,.12),V3(.18,.8,.18)]);add(head,new THREE.TubeGeometry(c,24,.025,8),hm)}
  if(o.fluffTop)for(const p of o.fluffTop)add(head,sph(.2,24),hm,...p);
  if(o.sideLocks)for(const s of [-1,1]){const l=add(head,new THREE.CapsuleGeometry(.09,.4,8,16),hm,s*.6,-.3,.25);l.rotation.z=s*.12}
@@ -180,7 +188,7 @@ function chibi(o){
  let fang=null;if(o.fang){fang=add(face,new THREE.ConeGeometry(.014,.035,8),M(0xffffff),.03,-.245,.005,false);fang.rotation.z=Math.PI}
  if(o.glasses){const gm=PM(0xd6a548,{metalness:.85,roughness:.2,clearcoat:1});
   for(const s of [-1,1]){add(face,new THREE.TorusGeometry(.125,.013,12,40),gm,s*.22,-.04,.07,false);
-   add(face,new THREE.CircleGeometry(.12,32),PM(0xffffff,{transparent:true,opacity:.08,roughness:0,clearcoat:1}),s*.22,-.04,.072,false)}
+   add(face,new THREE.CircleGeometry(.12,32),M(0xffffff,{transparent:true,opacity:.06,roughness:.6}),s*.22,-.04,.072,false)}
   add(face,new THREE.TorusGeometry(.05,.012,8,16,Math.PI),gm,0,-.02,.07,false)}
  if(o.tail){const tail=new THREE.Group();tail.position.set(0,.45,-.25);body.add(tail);
   const curve=new THREE.CatmullRomCurve3([V3(0,0,0),V3(.2,-.2,-.3),V3(.45,.1,-.45),V3(.5,.45,-.35)]);
@@ -190,14 +198,16 @@ function chibi(o){
  root.userData={...root.userData,body,head,arms,legs,eyes,brows,eyeDark,irisM,mouth,fang,wings,tails};
  return root}
 const hero=chibi({outfit:0xf6efe2,sleeve:0xf6efe2,pants:0x34405e,shoes:0x6a4030,hairColor:0x5a3a2e,hairSheen:0xc09a80,
- eyeDark:0x1d1214,iris:0x7a4a2a,glasses:true,collar:true,tie:0xc23a4a,ahoge:true,fluffTop:[[-.22,.56,-.12],[.2,.6,-.15]]});
+ eyeDark:0x1d1214,iris:0x7a4a2a,glasses:true,collar:true,tie:0xc23a4a,ahoge:true,bangN:11,sideLen:.42,backLen:.62});
 const devil=chibi({outfit:0x2a1230,sleeve:0x2a1230,pants:0x2a1230,shoes:0x8a1030,trim:0xff6fa0,hairColor:0xf06a9e,hairSheen:0xffc0da,browColor:0xd85a8a,
- eyeDark:0x3a0a22,iris:0xff3a6a,horns:true,tail:true,twin:true,skirt:true,wings:true,lashes:true,fang:true,choker:true,sideLocks:true,tufts:8});
+ eyeDark:0x3a0a22,iris:0xff3a6a,horns:true,tail:true,twin:true,skirt:true,wings:true,lashes:true,fang:true,choker:true,bangN:12,sideLen:.8,backLen:.82});
 scene.add(hero,devil);
-const handM=PM(0xffe4d4,{roughness:.55,sheen:.8,sheenColor:new THREE.Color(0xffb8b8)});
+const handM=M(0xffe4d4,{roughness:.55});
 const trickHand=add(scene,sph(.075,24),handM,0,0,0);const devilHand=add(scene,sph(.075,24),handM,0,0,0);
-add(trickHand,new THREE.CapsuleGeometry(.06,.25,8,16),M(0xf6efe2),0,0,.17).rotation.x=Math.PI/2;
-add(devilHand,new THREE.CapsuleGeometry(.06,.25,8,16),M(0x2a1230),0,0,.17).rotation.x=Math.PI/2;
+for(const [h,col,cuff] of [[trickHand,0xf6efe2,0xc23a4a],[devilHand,0x2a1230,0xff6fa0]]){
+ add(h,sph(.035,12),handM,.04,.045,.05).scale.set(1,1.3,1);
+ const sl=add(h,new THREE.CylinderGeometry(.07,.085,.8,24),M(col),-.46,-.1,0);sl.rotation.z=Math.PI/2-.22;
+ const cf=add(h,new THREE.TorusGeometry(.07,.014,10,28),M(cuff),-.09,-.02,0);cf.rotation.y=Math.PI/2;cf.rotation.x=.22}
 
 const stars=[];const starShape=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.05:.12,a=i/10*Math.PI*2-Math.PI/2;i?starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r):starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
 const starG=new THREE.ExtrudeGeometry(starShape,{depth:.03,bevelEnabled:true,bevelSize:.01,bevelThickness:.01});
@@ -230,8 +240,9 @@ const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-function look(p,t){cam.position.copy(p);cam.lookAt(t)}
-function camPath(a,b,ta,tb,u){u=ease(u);cam.position.lerpVectors(a,b,u);cam.lookAt(new THREE.Vector3().lerpVectors(ta,tb,u))}
+let FT=new THREE.Vector3();
+function look(p,t){cam.position.copy(p);cam.lookAt(t);FT.copy(t)}
+function camPath(a,b,ta,tb,u){u=ease(u);cam.position.lerpVectors(a,b,u);FT.lerpVectors(ta,tb,u);cam.lookAt(FT)}
 function pose(c,t,{walk=0,wave=0,cheer=0,clap=0,smirk=0,glow=0,happy=0}={}){
  const u=c.userData;u.body.position.y=Math.abs(Math.sin(t*2.2))*.025+walk*Math.abs(Math.sin(t*9))*.06;
  u.head.rotation.z=Math.sin(t*1.7)*.05;
@@ -251,10 +262,13 @@ function pose(c,t,{walk=0,wave=0,cheer=0,clap=0,smirk=0,glow=0,happy=0}={}){
  u.tails.forEach((tg,i)=>tg.rotation.z=Math.sin(t*2+i)*.04);
 }
 const capEl=document.getElementById('cap'),pillEl=document.getElementById('pill'),bigEl=document.getElementById('big');
-function ui(pill,cap,big='',capOp=1){pillEl.textContent=pill;pillEl.style.display=pill?'block':'none';capEl.innerHTML=cap;capEl.style.opacity=capOp;bigEl.innerHTML=big}
+let lastCap='',capStart=0,lastPill='',pillStart=0;
+function ui(pill,cap,big='',capOp=1){const t=window._t;if(cap!==lastCap){lastCap=cap;capStart=t}if(pill!==lastPill){lastPill=pill;pillStart=t}
+ const ca=t-capStart,pa=t-pillStart;capEl.style.transform=`scale(${1+.22*(1-ease(clamp(ca/.2)))})`;capOp*=ease(clamp(ca/.1));pillEl.style.transform=`translateX(-50%) translateY(${(1-ease(clamp(pa/.25)))*-14}px)`;pillEl.style.opacity=ease(clamp(pa/.2));
+ pillEl.textContent=pill;pillEl.style.display=pill?'block':'none';capEl.innerHTML=cap;capEl.style.opacity=capOp;bigEl.innerHTML=big}
 
 window.T=[0,3,8,14,20,25,30];
-window.renderAt=function(t){
+window.renderAt=function(t){window._t=t;
  const T=window.T;let s=0;while(s<5&&t>=T[s+1])s++;const lt=t-T[s],d=T[s+1]-T[s],u=lt/d;
  hero.visible=devil.visible=true;trickHand.visible=devilHand.visible=false;trickHand.rotation.set(0,0,0);devilHand.rotation.set(0,0,0);
  for(const st of stars)st.visible=false;for(const dr of drops)dr.visible=false;
@@ -266,20 +280,20 @@ window.renderAt=function(t){
  for(const e of embers){const y=((t*e.userData.s+e.userData.o)%4);e.position.set(e.userData.x+Math.sin(t+e.userData.o)*.2,y,e.userData.z);e.visible=s>0}
  const flick=Math.sin(t*3)>.85?.5+.5*Math.sin(t*40):1;signLight.intensity=14*flick;signMat.color.setScalar(.6+.4*flick);
  bloom.strength=.5;
- const smokeOn=(k,g=pg)=>{poisonLight.position.copy(g.position).y+=.3;poisonLight.intensity=k*(2.5+Math.sin(t*6));for(const sm of smoke){const p=(t*.35+sm.userData.o)%1;sm.position.set(g.position.x+Math.sin(p*9+sm.userData.o*20)*.06,g.position.y+.3+p*.7,g.position.z);sm.scale.setScalar(.12+p*.35);sm.material.opacity=k*(1-p)*.7}};
+ const smokeOn=(k,g=pg)=>{poisonLight.position.copy(g.position);poisonLight.position.y+=.22;poisonLight.position.z+=.2;poisonLight.intensity=k*(2.5+Math.sin(t*6));for(const sm of smoke){const p=(t*.35+sm.userData.o)%1;sm.position.set(g.position.x+Math.sin(p*9+sm.userData.o*20)*.06,g.position.y+.3+p*.7,g.position.z);sm.scale.setScalar(.12+p*.35);sm.material.opacity=k*(1-p)*.7}};
 
  if(s===0){
   devil.visible=false;
   const o=ease(clamp((lt-.5)/1.6));doorL.rotation.y=-o*1.9;doorR.rotation.y=o*1.9;doorLight.intensity=3+o*70;
   glow.material.color.setRGB(1.2+o*1.5,.25+o*.3,.35+o*.2);bloom.strength=.5+o*.5;
-  hero.position.set(.1,0,33.4-lt*.35);hero.rotation.y=Math.PI;pose(hero,t,{walk:.7});
-  camPath(V(0,3.4,41.5),V(0,3.0,38.6),V(0,1.9,30),V(0,1.9,30),u);
+  const lb=ease(clamp((lt-1.2)/.45));hero.position.set(-.25,0,33.6-Math.min(lt,1.2)*.4);hero.rotation.y=Math.PI-lb*2.2;pose(hero,t,{walk:.7*(1-lb),smirk:lb*.2});
+  camPath(V(1.3,3.0,40.8),V(1.05,2.55,38.3),V(0,2.0,30),V(-.25,1.65,33),u);
   ui('지옥에서 온 초대장','술 한 잔에 <b>목숨</b>을 건다면?');
  } else if(s===1){
   const w=ease(clamp(lt/(d*.8)));hero.position.set(-.35*(1-w),0,lerp(5.5,1.75,w));pose(hero,t,{walk:w<1?1:0});
   pose(devil,t,{wave:ease(clamp((lt-.5)/.5)),smirk:.35,happy:.2});
   camPath(V(1.4,4.9,11.5),V(.9,3.7,8.4),V(0,1.2,-2),V(0,1.45,-1.6),u);
-  if(lt>d*.45){const k=ease(clamp((lt-d*.45)/(d*.45)));const p=cam.position.clone().lerp(V(.2,2.0,.95),k);hero.visible=k<.4;look(p,V(0,1.45,-1.75).lerp(V(0,1.5,-1.75),k));}
+  if(lt>d*.45){const k=ease(clamp((lt-d*.45)/(d*.45)));const p=cam.position.clone().lerp(V(.25,1.9,1.45),k);hero.visible=k<.4;look(p,V(0,1.45,-1.75).lerp(V(0,1.62,-1.75),k));}
   ui("지옥의 바 '판데모니움'",lt<d*.45?'여기는 <b>지옥의 바</b>':'오늘의 상대는 <b>술의 악마</b>');
  } else if(s===2){
   hero.visible=false;pose(devil,t,{smirk:.45});
@@ -287,19 +301,19 @@ window.renderAt=function(t){
   look(V(Math.sin(a)*r,1.5-u*.12,Math.cos(a)*r+.35),V(0,1.15,-.1));
   smokeOn(ease(clamp((lt-.4)/1)));
   trickHand.visible=lt>d*.5;const hu=clamp((lt-d*.5)/(d*.5));
-  const gi=Math.floor(hu*5.99);const hp=glasses[[0,1,2,3,5,4][gi]].position;trickHand.position.set(hp.x,1.5+Math.sin(t*8)*.03,hp.z+.05);
+  trickHand.rotation.set(0,0,-2.0);const gi=Math.floor(hu*5.99);const hp=glasses[[0,1,2,3,5,4][gi]].position;trickHand.position.set(hp.x,1.48+Math.sin(t*8)*.03,hp.z+.05);
   ui('단 한 잔의 독주',lt<d*.5?'이 중 한 잔은 <b>치명적</b>':'번갈아 고르고, <b>마셔라</b>');
  } else if(s===3){
   smokeOn(.8);hero.visible=false;
   if(lt<d*.45){const k=ease(clamp(lt/1));pose(devil,t,{smirk:k,glow:k});bloom.strength=.5+k*.4;
-   camPath(V(.4,1.8,1.9),V(.25,1.68,.95),V(0,1.5,-1.75),V(0,1.45,-1.75),clamp(lt/(d*.45)));
+   camPath(V(.45,1.85,2.1),V(.25,1.75,1.3),V(0,1.55,-1.75),V(0,1.58,-1.75),clamp(lt/(d*.45)));
    ui('운만으론 못 이긴다','악마도 당신을 <b>속이려</b> 해요');
   } else {pose(devil,t,{smirk:.6,glow:.4});
    const k=ease(clamp((lt-d*.5)/(d*.35)));const a=glasses[4],b=glasses[3];
    const pa=a.userData.home,pb=b.userData.home;
    a.position.set(lerp(pa.x,pb.x,k),pa.y+Math.sin(k*Math.PI)*.15,lerp(pa.z,pb.z,k)+Math.sin(k*Math.PI)*.25);
    b.position.set(lerp(pb.x,pa.x,k),pb.y,lerp(pb.z,pa.z,k)-Math.sin(k*Math.PI)*.2);
-   trickHand.visible=true;trickHand.position.set(a.position.x,a.position.y+.4,a.position.z+.03);smokeOn(.8,a);
+   trickHand.visible=true;trickHand.rotation.set(0,0,-2.0);trickHand.position.set(a.position.x,a.position.y+.38,a.position.z+.03);smokeOn(.8,a);
    look(V(.6,2.55,1.95),V(.45,.98,.2));
    ui('운만으론 못 이긴다','블러핑 · 심리전 · <b>샷 트릭</b>');
   }
@@ -308,26 +322,28 @@ window.renderAt=function(t){
   hero.position.set(-.72,0,.95);hero.rotation.y=.25;devil.position.set(.72,0,.95);devil.rotation.y=-.25;
   pose(hero,t,{cheer:k,happy:k});pose(devil,t,{clap:1,smirk:.2,happy:.6});
   for(const st of stars){st.visible=true;const p=(t*.25*st.userData.sp+st.userData.o)%1;st.position.set(st.userData.x,4.2-p*4.2,st.userData.z);st.rotation.set(t*.8+st.userData.o,t*1.2,0)}
-  look(V(0,1.55,lerp(5.3,4.7,ease(u))),V(0,1.75,0));
+  look(V(0,1.75,lerp(5.6,5.0,ease(u))),V(0,2.25,0));
   const pop=(x)=>`transform:scale(${(1+.22*Math.max(0,Math.sin(clamp(x)*Math.PI)))*ease(clamp(x*3))})`;
-  ui('','',`<div style="${pop(lt/.8)}"><small>스팀 글로벌 인기</small><b>1위</b></div><div style="margin-top:16px;${pop((lt-.8)/.8)}"><small>사용자 평가</small><b>95%</b> 긍정</div>`);
+  ui('','',`<div class="card" style="${pop(lt/.8)}"><small>스팀 글로벌 인기</small><b>1위</b></div><br><div class="card" style="margin-top:14px;${pop((lt-.8)/.8)}"><small>사용자 평가</small><b>95%</b> 긍정</div>`);
  } else {
   pose(hero,t,{happy:.5});pose(devil,t,{smirk:.4,happy:.3});
-  hero.position.set(-1.4,0,.35);hero.rotation.y=Math.PI*.5;devil.position.set(1.4,0,.35);devil.rotation.y=-Math.PI*.5;
+  hero.position.set(-1.15,0,.25);hero.rotation.y=Math.PI*.5;devil.position.set(1.15,0,.25);devil.rotation.y=-Math.PI*.5;
   const k=ease(clamp(lt/1.1));const g1=glasses[0],g2=glasses[5];
   const up=ease(clamp(lt/.6));
   g1.position.set(lerp(-.85,-.13,k),lerp(1.0,1.55,up),.4);g1.rotation.z=-.35*k;
   g2.position.set(lerp(.85,.13,k),lerp(1.0,1.55,up),.4);g2.rotation.z=.35*k;
   trickHand.visible=devilHand.visible=true;
-  trickHand.position.set(g1.position.x-.1,g1.position.y+.12,g1.position.z+.08);trickHand.rotation.y=-.9;
-  devilHand.position.set(g2.position.x+.1,g2.position.y+.12,g2.position.z+.08);devilHand.rotation.y=.9;
+  trickHand.position.set(g1.position.x-.13,g1.position.y+.17,g1.position.z+.02);trickHand.rotation.set(0,-.35,g1.rotation.z);
+  devilHand.position.set(g2.position.x+.13,g2.position.y+.17,g2.position.z+.02);devilHand.rotation.set(0,Math.PI+.35,-g2.rotation.z);
   const sp=lt-1.1;if(sp>0)for(const dr of drops){dr.visible=sp>.06&&sp<1.4;const q=dr.userData;dr.position.set(q.vx*(sp+.08)*.9,1.9+q.vy*(sp+.05)-4.9*sp*sp*.5,.4+q.vz*(sp+.08)*.6)}
   bloom.strength=.5+(sp>0&&sp<.5?.6*(1-sp/.5):0);
   const pull=ease(clamp((lt-1.9)/1.6));
   look(V(0,lerp(1.85,2.5,pull),lerp(3.2,5.6,pull)),V(0,lerp(1.68,1.5,pull),.3));
   const tOp=ease(clamp((lt-2.1)/.6));
-  ui('',`악마와 <b>건배</b>할 준비, 됐나요?`,`<div style="opacity:${tOp};transform:translateY(${(1-tOp)*30}px);margin-top:-60px"><small>지금 스팀에서</small>퓨키 가디스<br><b>샷 트릭</b></div>`,ease(clamp((lt-.2)/.4)));
+  ui('',`악마와 <b>건배</b>할 준비, 됐나요?`,`<div style="opacity:${tOp};transform:translateY(${(1-tOp)*30}px);margin-top:-60px"><small>지금 스팀에서</small><span style="text-shadow:0 0 24px rgba(255,80,160,.9)">퓨키 가디스<br><b>샷 트릭</b></span></div>`,ease(clamp((lt-.2)/.4)));
  }
+ bokeh.uniforms.focus.value=cam.position.distanceTo(FT);
+ const fl=s>0?Math.max(0,1-lt/.16)*.55:0;document.getElementById('flash').style.opacity=fl;
  composer.render();
 };
 await document.fonts.load('34px P');await document.fonts.load('15px PB');drawSign();nt.needsUpdate=true;
