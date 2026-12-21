@@ -301,7 +301,7 @@ function hold(c,{x=-.5,z=.35}={}){c.userData.arms[1].rotation.set(x,0,z)}
 
 // ---------- scenes ----------
 const dimEl=document.getElementById('dim'),flashEl=document.getElementById('flash');
-window.T=[0,6,15,23,32,42,51,57,62];window.SP=[.55,.5,.5,.5,.5,.5,.5,.5];
+window.T=[0,4.0,8.3,13.8,21.4,28.8,36.3,40.7,44.8];window.SP=[.55,.5,.5,.41,.5,.63,.5,.5];
 window.renderAt=function(t){window._t=t;
  const T=window.T;let s=0;while(s<7&&t>=T[s+1])s++;const lt=t-T[s],d=T[s+1]-T[s],u=lt/d,sp=window.SP[s];
  let flash=0,dim=0;
