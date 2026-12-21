@@ -336,7 +336,13 @@ SC.push(()=>{const s=mk({sky:[0xffd6a8,0xfff0d8],fog:[0xfff0d8,10,50],hemi:[0xff
 SC.push(()=>{const s=mk({sky:[0x2a1230,0xd8604a],fog:[0x6a2a3a,12,60],hemi:[0xffb090,0x3a1a2a,1.2],sun:[0xff8a5a,2.0,[-3,4,6]]});
   ground(s,0x4a2a30);const d=dragon();d.position.set(0,2.3,-4);d.scale.setScalar(1.15);d.rotation.y=-.4;s.add(d);
   const m=put(s,MEL(),0,0,1.2,0);const em=sparks(s,80,[-5,5,0,6,-3,3],0xffb04a,9,.05);
-  return{s,tint:'rgba(120,20,20,.12)',cam:[[0,1.8,9],[0,2.2,7.4],[0,2.2,0],[0,2.2,-1]],u:t=>{em(t);const w=d.userData.w;w.forEach(([q,sz])=>q.rotation.z=.2+Math.sin(t*3)*.25*sz);d.position.y=2.3+Math.sin(t*1.5)*.15},z:1.25}});
+  const apron=mesh(new THREE.BoxGeometry(.8,.85,.08),M(0xffffff),0,.6,.42);m.add(apron);
+  const ring=mesh(new THREE.TorusGeometry(1,.08,10,40),B(0xff4a3a,{transparent:true}),0,1.3,1.2);s.add(ring);
+  const ra=aura(0xff3a2a,1.7,.35);ra.position.y=1;m.add(ra);const fl=new THREE.PointLight(0xff6a3a,0,14);fl.position.set(0,2,3);s.add(fl);
+  return{s,tint:'rgba(120,20,20,.12)',cam:[[0,1.8,9],[0,2.2,7.4],[0,2.2,0],[0,2.2,-1]],u:(t,p)=>{em(t);const rv=sm(.3,.4,p),k=rv*(1+Math.sin(Math.min(1,(p-.3)/.2)*Math.PI)*.25*(p>.3));
+    d.scale.setScalar(Math.max(.001,1.15*k));d.visible=rv>0;apron.visible=p<.32;ra.visible=p>.3;ra.scale.setScalar(1+Math.sin(t*4)*.08);
+    const q=Math.max(0,(p-.3)/.25);ring.visible=q>0&&q<1;ring.scale.setScalar(.3+q*5);ring.material.opacity=1-q;fl.intensity=q>0&&q<.5?60*(1-q*2):0;
+    const w=d.userData.w;w.forEach(([q2,sz])=>q2.rotation.z=.2+Math.sin(t*3)*.25*sz);d.position.y=2.3+Math.sin(t*1.5)*.15;m.scale.setScalar(.82*(1+rv*.12))},z:1.25}});
 // 8 trio journey
 SC.push(()=>{const s=cuteSky();ground(s,0xa9e08c);road(s);forest(s);hills(s,[[-14,-28,13,0x9bd47e],[15,-32,15,0x8fcb74],[0,-45,22,0xb4e49a]]);clouds(s,[[-28,24,-60,1],[14,30,-70,1.2]]);tufts(s,300,[-7,7,-12,6],[0x6dc060,0x88d870],8);
   const m=put(s,MEL(),-1.2,0,0,0),e=put(s,ELI(),0,0,.5,0),p=put(s,pig(),1.2,0,0,0);
@@ -452,7 +458,7 @@ c2.style.zIndex=1;
 const BASEZ=SC.map(()=>null);
 function draw(rend,i,t){
   const B=DATA.bounds;const lt=Math.max(0,t-B[i]),dur=B[i+1]-B[i],p=Math.min(1,lt/dur);
-  if(!built[i]){built[i]=SC[i]();built[i].bz=(built[i].z??1.7)*1.12}
+  if(!built[i]){Math.random=RND(1000+i*77);built[i]=SC[i]();built[i].bz=(built[i].z??1.7)*1.12}
   const S=built[i];
   S.s.userData.chars.forEach(c=>idle(c,t));
   S.u&&S.u(lt,p);
