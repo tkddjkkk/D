@@ -74,7 +74,7 @@ function char(o={}){
   // hair
   const cap=mesh(new THREE.SphereGeometry(.665,32,20,0,Math.PI*2,0,Math.PI*.52),hm,0,.1,-.03);cap.rotation.x=-.3;h.add(cap);
   const st=o.style??'bob';
-  if(st==='bob'||st==='bun'||st==='twin'){const b=mesh(new THREE.SphereGeometry(.64,24,16),hm,0,-.12,-.1);b.scale.set(1.02,.9,.9);h.add(b)}
+  if(st==='bob'||st==='bun'||st==='twin'){const b=mesh(new THREE.SphereGeometry(.64,24,16),hm,0,.0,-.17);b.scale.set(1.0,.74,.85);h.add(b)}
   if(st==='bun')for(const sx of[-1,1])h.add(mesh(new THREE.SphereGeometry(.23,16,12),hm,sx*.34,.68,-.05));
   if(st==='twin')for(const sx of[-1,1]){const t=mesh(new THREE.CapsuleGeometry(.13,.8,6,12),hm,sx*.6,-.4,-.08);t.rotation.z=-sx*.12;h.add(t);(U.tails??=[]).push(t)}
   if(st==='spiky'){for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const c=mesh(new THREE.ConeGeometry(.16,.38,8),hm,Math.cos(a)*.33,.58,Math.sin(a)*.3-.05);c.rotation.z=-Math.cos(a)*.5;c.rotation.x=Math.sin(a)*.5;h.add(c)}
