@@ -98,7 +98,7 @@ function char(o={}){
     const s=new THREE.Group();s.position.set(0,-.46,.05);
     s.add(mesh(new THREE.CylinderGeometry(.035,.04,2.3,8),M(0x8a5a2b),0,.68,0));
     s.add(mesh(new THREE.TorusGeometry(.14,.03,8,16),M(0xd8b04a,{metalness:.5}),0,1.9,0));
-    s.add(mesh(new THREE.SphereGeometry(.1,12,10),B(0xffe27a),0,1.9,0));
+    s.add(mesh(new THREE.SphereGeometry(.1,12,10),B(0xd8202a),0,1.9,0));
     U.armR.add(s);U.staff=s;
   }
   if(o.cane){
@@ -111,11 +111,11 @@ function char(o={}){
   U.seed=Math.random()*10;
   return g;
 }
-const ELF=()=>char({hair:0xeceff6,style:'twin',elf:1,cloth:0xf6f2ea,cape:0xfdfdfb,staff:1,skin:0xf8dcc8});
-const HERO=()=>char({hair:0x7a4f2b,style:'spiky',cloth:0x5b86d0,cape:0x2f55a8,glasses:0});
-const OLD=()=>{const c=char({hair:0xf1f1f1,style:'spiky',cloth:0x5b86d0,cape:0x2f55a8,beard:0xf4f4f4,cane:1,scale:.96,glasses:1});c.userData.head.rotation.x=.12;return c};
-const DWARF=()=>char({hair:0xc8741f,style:'bob',cloth:0x9a6a44,beard:0xc8741f,wide:1.35,scale:.82,pants:0x4a3a2a});
-const MONK=()=>char({hair:0x2d6a4f,style:'bob',cloth:0x8a5fc0,hat:0x8a5fc0,glasses:1});
+const ELF=()=>char({hair:0xe3def2,style:'twin',elf:1,cloth:0xfdfdfb,cape:0xfdfdfb,staff:1,skin:0xf8dcc8});
+const HERO=()=>char({hair:0x86b4ee,style:'spiky',cloth:0x3f62c4,cape:0xf0e6d0,glasses:0});
+const OLD=()=>{const c=char({hair:0xcdd5e2,style:'spiky',cloth:0x3f62c4,cape:0xf0e6d0,cane:1,scale:.96});c.userData.head.rotation.x=.12;return c};
+const DWARF=()=>char({hair:0xc9a15a,style:'bob',cloth:0x9a6a44,cape:0xb8452f,beard:0xc9a15a,wide:1.35,scale:.82,pants:0x4a3a2a});
+const MONK=()=>char({hair:0x8dbb6a,style:'bob',cloth:0x2a2a32,pants:0x2a2a32,glasses:1});
 
 /* ---------- animation ---------- */
 function idle(c,t){const U=c.userData,s=U.seed;
