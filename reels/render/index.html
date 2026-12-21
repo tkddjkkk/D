@@ -346,6 +346,35 @@ window.renderAt=function(t){window._t=t;
  const fl=s>0?Math.max(0,1-lt/.16)*.55:0;document.getElementById('flash').style.opacity=fl;
  composer.render();
 };
+
+// ---------- profile picture mode ----------
+const ctrl=new THREE.Group();scene.add(ctrl);ctrl.visible=false;
+{const b=add(ctrl,new THREE.CapsuleGeometry(.12,.32,10,24),PM(0x7b5cff,{roughness:.3,clearcoat:1}),0,0,0);b.rotation.z=Math.PI/2;b.scale.set(1,1,.6);
+ for(const s of [-1,1])add(ctrl,sph(.11,24),PM(0x7b5cff,{roughness:.3,clearcoat:1}),s*.2,-.06,0).scale.set(1,1.1,.65);
+ add(ctrl,new THREE.BoxGeometry(.11,.03,.03),M(0x22183a),-.17,.01,.075);add(ctrl,new THREE.BoxGeometry(.03,.11,.03),M(0x22183a),-.17,.01,.075);
+ [[0xffd84a,.17,.05],[0xff5d8f,.22,0],[0x49c6ff,.12,0],[0x3fd18a,.17,-.05]].forEach(([c,x,y])=>add(ctrl,sph(.026,16),M(c,{emissive:c,emissiveIntensity:.4}),x,y,.07))}
+window.renderProfile=function(){
+ window._t=10;const t=10;
+ room.visible=false;doorSet.visible=false;devil.visible=false;table.visible=false;for(const e of embers)e.visible=false;for(const d of drops)d.visible=false;
+ for(const g of glasses)g.visible=false;trickHand.visible=devilHand.visible=false;for(const sm of smoke)sm.material.opacity=0;
+ const bc=document.createElement('canvas');bc.width=512;bc.height=512;const bx=bc.getContext('2d');
+ const gr=bx.createLinearGradient(0,0,512,512);gr.addColorStop(0,'#ff7eb6');gr.addColorStop(.55,'#b06bff');gr.addColorStop(1,'#5a3dff');bx.fillStyle=gr;bx.fillRect(0,0,512,512);
+ const rg=bx.createRadialGradient(256,230,20,256,230,300);rg.addColorStop(0,'rgba(255,255,255,.35)');rg.addColorStop(1,'rgba(255,255,255,0)');bx.fillStyle=rg;bx.fillRect(0,0,512,512);
+ const bt=new THREE.CanvasTexture(bc);bt.colorSpace=THREE.SRGBColorSpace;scene.background=bt;scene.fog=null;
+ hero.visible=true;hero.position.set(0,0,0);hero.rotation.y=-.18;pose(hero,t,{happy:.35});
+ const u=hero.userData;u.eyes[0].scale.y=1.05;u.eyes[1].scale.y=.1;u.brows[1].position.y=.13;u.head.rotation.z=.12;u.body.position.y=0;
+ u.arms[0].rotation.set(-1.1,0,.45);u.arms[1].rotation.set(-1.1,0,-.45);
+ ctrl.visible=true;ctrl.position.set(-.02,.66,.4);ctrl.rotation.set(.35,-.18,0);
+ for(const st of stars){st.visible=false}
+ [[-.85,2.05,.2,0xffd84a,1],[.9,2.25,.1,0xffffff,.8],[.75,.95,.4,0xffd84a,.7],[-.8,1.0,.3,0xff7fb0,.6]].forEach((v,i)=>{const st=stars[i];st.visible=true;st.position.set(v[0],v[1],v[2]);st.material.color.setHex(v[3]);st.scale.setScalar(v[4]*1.3);st.rotation.set(0,0,i)});
+ spot.intensity=10;rimA.position.set(-2.5,3,-2);rimA.intensity=30;rimB.position.set(2.5,3,-2);rimB.intensity=30;front.intensity=6;front.position.set(0,2.2,3.5);
+ key.intensity=1.6;bokeh.enabled=false;bloom.strength=.35;
+ const tmp=cam.aspect;cam.aspect=1;cam.fov=30;cam.updateProjectionMatrix();
+ look(V(0,1.6,4.7),V(0,1.22,0));
+ renderer.setSize(540,540);composer.setSize(540,540);
+ document.getElementById('stage').style.height='540px';for(const id of ['vig','pill','cap','big','flash'])document.getElementById(id).style.display='none';
+ composer.render();
+};
 await document.fonts.load('34px P');await document.fonts.load('15px PB');drawSign();nt.needsUpdate=true;
 window.ready=true;
 </script></body></html>
