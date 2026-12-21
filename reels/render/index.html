@@ -30,14 +30,14 @@ const W=540,H=960;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(2);renderer.setSize(W,H);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 document.getElementById('stage').prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(38,W/H,0.05,100);
 const composer=new EffectComposer(renderer);composer.setPixelRatio(2);composer.setSize(W,H);
 composer.addPass(new RenderPass(scene,cam));
 const bokeh=new BokehPass(scene,cam,{focus:3,aperture:.0025,maxblur:.006});composer.addPass(bokeh);
-const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),.5,.5,.93);composer.addPass(bloom);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),.5,.4,.97);composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:0,...o});
@@ -49,7 +49,7 @@ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/214748364
 // ---------- lights ----------
 scene.add(new THREE.HemisphereLight(0xffd6ea,0x2a0f24,.75));
 const key=new THREE.DirectionalLight(0xffeedd,1.1);key.position.set(3,8,7);scene.add(key);
-const spot=new THREE.SpotLight(0xffd9a8,16,12,.6,.7,1.2);spot.position.set(0,6,.6);spot.target.position.set(0,1,0);spot.castShadow=true;
+const spot=new THREE.SpotLight(0xffd9a8,12,12,.6,.7,1.2);spot.position.set(0,6,.6);spot.target.position.set(0,1,0);spot.castShadow=true;
 spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-.0004;spot.shadow.radius=6;scene.add(spot,spot.target);
 const rimA=new THREE.PointLight(0xff2f78,26,10);rimA.position.set(-3,3,-3.5);scene.add(rimA);
 const rimB=new THREE.PointLight(0x8f5cff,24,10);rimB.position.set(3.2,3,-3.2);scene.add(rimB);
@@ -342,7 +342,7 @@ window.renderAt=function(t){window._t=t;
   const tOp=ease(clamp((lt-2.1)/.6));
   ui('',`악마와 <b>건배</b>할 준비, 됐나요?`,`<div style="opacity:${tOp};transform:translateY(${(1-tOp)*30}px);margin-top:-60px"><small>지금 스팀에서</small><span style="text-shadow:0 0 24px rgba(255,80,160,.9)">퓨키 가디스<br><b>샷 트릭</b></span></div>`,ease(clamp((lt-.2)/.4)));
  }
- bokeh.uniforms.focus.value=cam.position.distanceTo(FT);
+ bloom.strength*=.6;bokeh.uniforms.focus.value=cam.position.distanceTo(FT);
  const fl=s>0?Math.max(0,1-lt/.16)*.55:0;document.getElementById('flash').style.opacity=fl;
  composer.render();
 };
